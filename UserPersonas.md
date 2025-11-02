@@ -1,6 +1,6 @@
-# 📚 Bookify — User Personas
+# Bookify — User Personas
 
-## Table 1.1 — Maria, a Teen Book Enthusiast
+## 1 — Maria, a Teen Book Enthusiast
 
 **Maria, a Teen Book Enthusiast**
 
@@ -17,9 +17,7 @@ Although she is not very tech-savvy, Maria quickly adapted to Bookify’s intuit
 
 She sees the app as a **social environment** where reading becomes **competitive and rewarding**.
 
----
-
-## Table 1.2 — Andrei, a Young Professional Reader
+## 2 — Andrei, a Young Professional Reader
 
 **Andrei, a Young Professional Reader**
 
@@ -39,9 +37,7 @@ Andrei appreciates the **AI-powered summaries** that allow him to recall the mai
 He is an **analytical and organized person**, so he values Bookify’s **progress-tracking system** and **integration with book clubs** where he can see what others are reading.  
 For Andrei, Bookify is both a **productivity** and **social tool** that keeps him accountable and inspired to read regularly.
 
----
-
-## Table 1.3 — Elena, a Community Organizer
+## 3 — Elena, a Community Organizer
 
 **Elena, a Community Organizer**
 
