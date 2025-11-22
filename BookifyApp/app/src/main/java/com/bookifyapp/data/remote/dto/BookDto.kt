@@ -1,0 +1,61 @@
+package com.bookifyapp.data.remote.dto
+
+import com.bookifyapp.domain.model.Book
+import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
+
+@JsonClass(generateAdapter = true)
+data class BookDto(
+    @field:Json(name = "author_key")
+    val authorKey: List<String>,
+
+    @field:Json(name="author_name")
+    val authorName: List<String>,
+
+    @field:Json(name="cover_edition_key")
+    val coverEditionKey: String? = null,
+
+    @field:Json(name="cover_i")
+    val coverI: Int? = null,
+
+    @field:Json(name = "ebook_access")
+    val ebookAccess: String,
+
+    @field:Json(name = "edition_count")
+    val editionCount: Int,
+
+    @field:Json(name = "first_publish_year")
+    val firstPublishYear: Int,
+
+    @field:Json(name = "has_fulltext")
+    val hasFulltext: Boolean,
+
+    val ia: List<String>? = null,
+
+    @field:Json(name = "ia_collection_s")
+    val iaCollectionS: String? = null,
+
+    val key: String,
+    val language: List<String>? = null,
+
+    //for HarryPotter query this is null
+    @field:Json(name = "lending_edition_s")
+    val lendingEditionS: String? = null,
+
+    @field:Json(name = "lending_identifier_s")
+    val lendingIdentifierS: String? = null,
+
+    @field:Json(name = "public_scan_b")
+    val publicScanB: Boolean,
+
+    val title: String
+)
+
+fun BookDto.toBook(): Book {
+    return Book(
+        key = key,
+        title = title,
+        authorName = authorName,
+        //coverI = coverI
+    )
+}
