@@ -24,62 +24,85 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.navigation.NavHostController
 import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.navigation.Graph
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import android.widget.Toast
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 
 //CAREFULL!!TopAppBar from Material3 IT'S NOT STABLE YET!!(or at least is not marked as stable)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavHostController){
+fun LoginScreen(navController: NavHostController) {
+
+    val context = LocalContext.current
+    val viewModel: LoginViewModel = hiltViewModel()
 
     var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("")}
+    var password by remember { mutableStateOf("") }
+    var loginState by remember { mutableStateOf<String?>(null) }
+
+    // Observăm starea ViewModel
+    LaunchedEffect(Unit) {
+        viewModel.state.collect { value ->
+            loginState = value
+        }
+    }
+
+    // Feedback către utilizator
+    LaunchedEffect(loginState) {
+        if (loginState == "success") {
+            Toast.makeText(context, "Logged in successfully!", Toast.LENGTH_SHORT).show()
+            navController.navigate(Graph.MAIN) {
+                popUpTo(Graph.AUTH) { inclusive = true }
+                launchSingleTop = true
+            }
+        } else if (loginState != null) {
+            Toast.makeText(context, loginState, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = {Text("Login")},
+                title = { Text("Login") },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
-    ) {innerPadding ->
+    ) { innerPadding ->
         Box(
-            modifier = Modifier.fillMaxWidth().padding(innerPadding),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(innerPadding),
             contentAlignment = Alignment.Center
-        ){
-            Column{
+        ) {
+            Column {
                 TextField(
-                    label = {Text("Username")},
+                    label = { Text("Email") },
                     value = username,
-                    onValueChange = {username = it}
+                    onValueChange = { username = it }
                 )
                 TextField(
-                    label = {Text("Password")},
+                    label = { Text("Password") },
                     value = password,
-                    onValueChange = {password = it},
+                    onValueChange = { password = it },
                     visualTransformation = PasswordVisualTransformation()
                 )
-                Button(
-                    onClick = { navController.navigate(Graph.MAIN){
-                        popUpTo(Graph.AUTH){ inclusive = true }
-                        //to avoid multiple instances of the same screen:
-                        launchSingleTop = true
-                    } }
-                ){
+                Button(onClick = {
+                    viewModel.login(username, password)
+                }) {
                     Text("Login")
                 }
                 Text(
                     text = "Don't have an account?",
-                    modifier = Modifier.clickable{
+                    modifier = Modifier.clickable {
                         navController.navigate(Screen.Register.route)
                     }
                 )
-
             }
         }
     }
-
-
 }

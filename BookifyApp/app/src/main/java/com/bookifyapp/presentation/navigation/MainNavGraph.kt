@@ -13,7 +13,7 @@ import com.bookifyapp.presentation.main.profile.ProfileViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookSearchScreen
 import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
-
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun MainNavGraph(
@@ -43,6 +43,7 @@ fun MainNavGraph(
         composable(route = BottomBarItem.Settings.route){
             SettingsScreen(
                 onLogout = {
+                    FirebaseAuth.getInstance().signOut()
                     rootNavController.navigate(Graph.AUTH) {
                         popUpTo(Graph.MAIN) { inclusive = true }
                     }

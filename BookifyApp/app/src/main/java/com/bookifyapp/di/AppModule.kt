@@ -1,6 +1,7 @@
 package com.bookifyapp.di
 
-
+import com.bookifyapp.data.auth.AuthRepositoryImpl
+import com.bookifyapp.domain.auth.AuthRepository
 import com.bookifyapp.data.remote.OpenLibraryApi
 import com.bookifyapp.data.repository.OpenLibraryRepositoryImpl
 import com.bookifyapp.domain.repository.OpenLibraryRepository
@@ -17,6 +18,12 @@ import javax.inject.Singleton
 object AppModule {
 
     private const val BASE_URL = "https://openlibrary.org/"
+
+    @Provides
+    @Singleton
+    fun provideAuthRepository(): AuthRepository {
+        return AuthRepositoryImpl()
+    }
 
     @Provides
     @Singleton

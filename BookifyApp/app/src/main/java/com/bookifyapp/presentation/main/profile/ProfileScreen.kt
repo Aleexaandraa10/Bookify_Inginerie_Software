@@ -23,21 +23,28 @@ import com.bookifyapp.presentation.Screen
 fun ProfileScreen(
     navController: NavHostController,
     viewModel: ProfileViewModel
-    //TODO: Inject ViewModel
-    //viewModel: ProfileViewModel = hiltViewModel()
 ){
-
+    val email = viewModel.email ?: "No user logged in"
     val books = viewModel.books
+
 
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally){
             Text(
                 text = "Profile Screen",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "Logged in as: $email",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
             )
 
             Spacer(modifier = Modifier.height(30.dp))
@@ -59,10 +66,9 @@ fun ProfileScreen(
                 }
             }
 
-            Button(onClick = {navController.navigate(route = Screen.BookSearch.route)}){
+            Button(onClick = {navController.navigate(route = Screen.BookSearch.route)}) {
                 Text(text = "Add book")
             }
         }
     }
-
 }

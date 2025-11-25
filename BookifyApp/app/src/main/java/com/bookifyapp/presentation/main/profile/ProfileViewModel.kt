@@ -7,10 +7,11 @@ import androidx.lifecycle.ViewModel
 import com.bookifyapp.domain.model.Book
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.google.firebase.auth.FirebaseAuth
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor() : ViewModel() {
-
+    val email: String? = FirebaseAuth.getInstance().currentUser?.email
     var books by mutableStateOf(
         listOf(
             Book(
