@@ -98,4 +98,12 @@ dependencies {
 
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
+
+
+    implementation("com.squareup.moshi:moshi-kotlin:1.15.0")
+
+    // Jetpack DataStore
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
+
+
 }

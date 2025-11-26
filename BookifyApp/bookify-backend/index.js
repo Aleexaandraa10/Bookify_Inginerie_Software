@@ -2,6 +2,8 @@
 import express from "express";
 import cors from "cors";
 import { getConnection } from "./db.js";
+import { verifyToken } from "./verifyToken.js";
+
 
 const app = express();
 app.use(cors());
@@ -23,6 +25,206 @@ app.get("/books", async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+///// ENDPOINTURI USER
+// endpoint --> Creează user în SQL dacă nu există + returnează sqlUserId
+app.post("/users/init", verifyToken, async (req, res) => {
+    try {
+        const firebaseUid = req.firebaseUid;
+        const { email, username } = req.body;
+
+        const pool = await getConnection();
+
+        // verifică dacă userul există
+        const existing = await pool.request()
+            .input("firebaseUid", firebaseUid)
+            .query("SELECT Id FROM Users WHERE FirebaseUid = @firebaseUid");
+
+        if (existing.recordset.length > 0) {
+            return res.json({ sqlUserId: existing.recordset[0].Id });
+        }
+
+        // nu există → creează user
+        const insert = await pool.request()
+            .input("firebaseUid", firebaseUid)
+            .input("email", email)
+            .input("username", username)
+            .query(`
+                INSERT INTO Users (FirebaseUid, Email, Username)
+                OUTPUT INSERTED.Id
+                VALUES (@firebaseUid, @email, @username)
+            `);
+
+        res.json({ sqlUserId: insert.recordset[0].Id });
+
+    } catch (err) {
+        console.error("init error:", err);
+        res.status(500).json({ error: "User init failed" });
+    }
+});
+// endpoint user --> returneaza datele despre user
+app.get("/users/:id", async (req, res) => {
+    try {
+        const pool = await getConnection();
+
+        const result = await pool.request()
+            .input("id", req.params.id)
+            .query("SELECT * FROM Users WHERE Id = @id");
+
+        if (result.recordset.length === 0) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.json(result.recordset[0]);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch user" });
+    }
+});
+// endpoint user --> update date despre user
+app.put("/users/:id/update", async (req, res) => {
+    try {
+        const { username, bio, country, photoUrl } = req.body;
+        const pool = await getConnection();
+
+        await pool.request()
+            .input("id", req.params.id)
+            .input("username", username)
+            .input("bio", bio)
+            .input("country", country)
+            .input("photoUrl", photoUrl)
+            .query(`
+                UPDATE Users
+                SET Username = @username,
+                    Bio = @bio,
+                    Country = @country,
+                    PhotoUrl = @photoUrl,
+                    LastLogin = GETDATE()
+                WHERE Id = @id
+            `);
+
+        res.json({ message: "Profile updated successfully" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Profile update failed" });
+    }
+});
+
+
+///// ENDPOINTURI BOOK
+// endpoint --> Adaugă cartea dacă nu există în Books, altfel returnează BookId
+app.post("/books/addOrGet", async (req, res) => {
+    try {
+        const {
+            openLibraryId,
+            title,
+            author,
+            coverUrl,
+            publishedYear,
+            language
+        } = req.body;
+
+        const pool = await getConnection();
+
+        // verificăm dacă există cartea
+        const existing = await pool.request()
+            .input("openLibraryId", openLibraryId)
+            .query("SELECT Id FROM Books WHERE OpenLibraryId = @openLibraryId");
+
+        if (existing.recordset.length > 0) {
+            return res.json({ bookId: existing.recordset[0].Id });
+        }
+
+        // dacă nu există → o inserăm
+        const insert = await pool.request()
+            .input("openLibraryId", openLibraryId)
+            .input("title", title)
+            .input("author", author)
+            .input("coverUrl", coverUrl)
+            .input("publishedYear", publishedYear)
+            .input("language", language)
+            .query(`
+                INSERT INTO Books (OpenLibraryId, Title, Author, CoverUrl, PublishedYear, Language)
+                OUTPUT INSERTED.Id
+                VALUES (@openLibraryId, @title, @author,
+                        @coverUrl, @publishedYear, @language)
+            `);
+
+        res.json({ bookId: insert.recordset[0].Id });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to add/get book" });
+    }
+});
+// endpoint --> carte cu detalii
+app.get("/books/:id", async (req, res) => {
+    try {
+        const pool = await getConnection();
+
+        const result = await pool.request()
+            .input("id", req.params.id)
+            .query("SELECT * FROM Books WHERE Id = @id");
+
+        if (result.recordset.length === 0) {
+            return res.status(404).json({ error: "Book not found" });
+        }
+
+        res.json(result.recordset[0]);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch book" });
+    }
+});
+
+
+///// ENDPOINTURI USERBOOKS
+// Leagă userul de carte → adaugă în biblioteca lui
+app.post("/userbooks/add", async (req, res) => {
+    try {
+        const { userId, bookId, status } = req.body;
+        const pool = await getConnection();
+
+        await pool.request()
+            .input("userId", userId)
+            .input("bookId", bookId)
+            .input("status", status)
+            .query(`
+                INSERT INTO UserBooks (UserId, BookId, Status, AddedAt)
+                VALUES (@userId, @bookId, @status, GETDATE())
+            `);
+
+        res.json({ message: "Book added to user library" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to add book to user library" });
+    }
+});
+// Biblioteca unui user
+app.get("/userbooks/:userId", async (req, res) => {
+    try {
+        const pool = await getConnection();
+
+        const result = await pool.request()
+            .input("userId", req.params.userId)
+            .query(`
+                SELECT UB.*, B.*
+                FROM UserBooks UB
+                JOIN Books B ON UB.BookId = B.Id
+                WHERE UB.UserId = @userId
+            `);
+
+        res.json(result.recordset);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch user library" });
+    }
+});
+
 
 const PORT = 3000;
 app.listen(PORT, () => {

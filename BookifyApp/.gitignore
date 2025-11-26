@@ -14,3 +14,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Firebase Admin private key
+bookify-backend/serviceAccountKey.json
+
