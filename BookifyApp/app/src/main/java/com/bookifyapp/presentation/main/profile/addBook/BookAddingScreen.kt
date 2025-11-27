@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.bookifyapp.domain.model.Book
 import com.bookifyapp.presentation.main.profile.ProfileViewModel
+import kotlinx.coroutines.launch
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 //import coil.compose.rememberAsyncImagePainter
 
@@ -22,6 +25,9 @@ fun BookSearchScreen(
     profileViewModel: ProfileViewModel,
     bookAddingViewModel: BookAddingViewModel
 ){
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
 
     Column{
         OutlinedTextField(
@@ -57,15 +63,36 @@ fun BookSearchScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+//        LazyColumn(modifier = Modifier.fillMaxSize()) {
+//            items(state.books) { book ->
+//                BookItem(book = book, onClick = {
+//                    //TODO: Show Book Details using OpenLibraryAPI
+//                    //navController.navigate("book_details/${book.title}")
+//                    profileViewModel.addBook(book)
+//                })
+//            }
+//        }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(state.books) { book ->
                 BookItem(book = book, onClick = {
-                    //TODO: Show Book Details using OpenLibraryAPI
-                    //navController.navigate("book_details/${book.title}")
-                    profileViewModel.addBook(book)
+
+                    scope.launch {
+                        val msg = bookAddingViewModel.addBookToLibrary(book)
+
+                        Toast.makeText(
+                            context,
+                            msg,
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        profileViewModel.refreshBooks()
+                        navController.popBackStack()
+                    }
                 })
+
             }
         }
+
 
     }
 }

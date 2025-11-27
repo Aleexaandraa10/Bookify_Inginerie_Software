@@ -25,6 +25,7 @@ app.get("/books", async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
 ///// ENDPOINTURI USER
 // endpoint --> Creează user în SQL dacă nu există + returnează sqlUserId
 app.post("/users/init", verifyToken, async (req, res) => {
@@ -187,6 +188,32 @@ app.post("/userbooks/add", async (req, res) => {
         const { userId, bookId, status } = req.body;
         const pool = await getConnection();
 
+        // 1. vezi dacă există deja combinația user + book
+        const existing = await pool.request()
+            .input("userId", userId)
+            .input("bookId", bookId)
+            .query(`
+                SELECT * FROM UserBooks
+                WHERE UserId = @userId AND BookId = @bookId
+            `);
+
+        if (existing.recordset.length > 0) {
+            // 2a. dacă există deja, doar updatăm status + updatedAt
+            await pool.request()
+                .input("userId", userId)
+                .input("bookId", bookId)
+                .input("status", status)
+                .query(`
+                    UPDATE UserBooks
+                    SET Status = @status,
+                        UpdatedAt = GETDATE()
+                    WHERE UserId = @userId AND BookId = @bookId
+                `);
+
+            return res.json({ message: "Book already in library, status updated" });
+        }
+
+        // 2b. dacă NU există, inserează
         await pool.request()
             .input("userId", userId)
             .input("bookId", bookId)
@@ -203,6 +230,7 @@ app.post("/userbooks/add", async (req, res) => {
         res.status(500).json({ error: "Failed to add book to user library" });
     }
 });
+
 // Biblioteca unui user
 app.get("/userbooks/:userId", async (req, res) => {
     try {

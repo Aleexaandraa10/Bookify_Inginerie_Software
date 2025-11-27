@@ -39,6 +39,11 @@ fun ProfileScreen(
                 fontWeight = FontWeight.Bold
             )
 
+            Text(
+                text = "SQL User ID: ${viewModel.sqlUserId ?: "loading..."}",
+                fontSize = 16.sp
+            )
+
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(

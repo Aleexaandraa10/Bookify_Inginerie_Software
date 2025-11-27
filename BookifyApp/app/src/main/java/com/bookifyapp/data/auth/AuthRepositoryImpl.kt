@@ -42,6 +42,7 @@ import com.bookifyapp.data.local.UserPreferences
 
 class AuthRepositoryImpl @Inject constructor(
     private val backendApi: BackendApi,
+    private val userPrefs: UserPreferences,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) : AuthRepository {
 
@@ -68,6 +69,10 @@ class AuthRepositoryImpl @Inject constructor(
                     username = username
                 )
             )
+            // 4. SALVĂM sqlUserId în DataStore
+            userPrefs.saveSqlUserId(response.sqlUserId)
+
+            Log.d("AuthRepo", "REGISTER OK, sqlUserId=${response.sqlUserId}")
 
 
             Log.d("AuthRepositoryImpl", "User initialized in SQL with id=${response.sqlUserId}")
@@ -101,6 +106,11 @@ class AuthRepositoryImpl @Inject constructor(
                     username = username
                 )
             )
+
+            // 4. SALVĂM sqlUserId în DataStore
+            userPrefs.saveSqlUserId(response.sqlUserId)
+
+            Log.d("AuthRepo", "LOGIN OK, sqlUserId=${response.sqlUserId}")
 
             Log.d("AuthRepositoryImpl", "User ensured in SQL with id=${response.sqlUserId}")
 

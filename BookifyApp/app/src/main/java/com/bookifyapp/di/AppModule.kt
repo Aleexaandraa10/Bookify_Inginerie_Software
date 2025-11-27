@@ -44,6 +44,7 @@
 
 package com.bookifyapp.di
 
+import android.content.Context
 import com.bookifyapp.data.auth.AuthRepositoryImpl
 import com.bookifyapp.domain.auth.AuthRepository
 import com.bookifyapp.data.remote.OpenLibraryApi
@@ -59,6 +60,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import com.bookifyapp.data.local.UserPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -70,9 +73,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAuthRepository(
-        backendApi: BackendApi
+        backendApi: BackendApi,
+        userPrefs : UserPreferences
     ): AuthRepository {
-        return AuthRepositoryImpl(backendApi)
+        return AuthRepositoryImpl(backendApi,userPrefs)
     }
 
     @Provides
@@ -103,6 +107,14 @@ object AppModule {
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
             .create(BackendApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserPreferences(
+        @ApplicationContext context: Context
+    ): UserPreferences {
+        return UserPreferences(context)
     }
 
 }

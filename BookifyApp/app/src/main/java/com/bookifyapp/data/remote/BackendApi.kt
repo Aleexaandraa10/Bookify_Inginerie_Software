@@ -1,5 +1,6 @@
 package com.bookifyapp.data.remote
 
+import com.squareup.moshi.Json
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -40,17 +41,37 @@ data class AddBookToUserRequest(
 )
 
 data class UserBookItem(
+    @Json(name = "UserId")
     val userId: Int,
+
+    @Json(name = "BookId")
     val bookId: Int,
+
+    @Json(name = "Status")
     val status: String?,
+
+    @Json(name = "Rating")
     val rating: Int?,
+
+    @Json(name = "Notes")
     val notes: String?,
+
+    @Json(name = "CurrentPage")
     val currentPage: Int?,
+
+    @Json(name = "Privacy")
     val privacy: String?,
+
+    @Json(name = "Title")
     val title: String?,
+
+    @Json(name = "Author")
     val author: String?,
+
+    @Json(name = "CoverUrl")
     val coverUrl: String?
 )
+
 
 
 interface BackendApi {
@@ -72,10 +93,17 @@ interface BackendApi {
 
 // -------------------- USERBOOKS --------------------
 
+//    @POST("userbooks/add")
+//    suspend fun addBookToUser(
+//        @Body body: AddBookToUserRequest
+//    )
+    data class MessageResponse(val message: String)
+
     @POST("userbooks/add")
     suspend fun addBookToUser(
         @Body body: AddBookToUserRequest
-    )
+    ): MessageResponse
+
 
 
     @GET("userbooks/{userId}")
