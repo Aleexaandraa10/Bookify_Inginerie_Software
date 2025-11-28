@@ -102,10 +102,6 @@ interface BackendApi {
 
 // -------------------- USERBOOKS --------------------
 
-//    @POST("userbooks/add")
-//    suspend fun addBookToUser(
-//        @Body body: AddBookToUserRequest
-//    )
     data class MessageResponse(val message: String)
 
     @POST("userbooks/add")

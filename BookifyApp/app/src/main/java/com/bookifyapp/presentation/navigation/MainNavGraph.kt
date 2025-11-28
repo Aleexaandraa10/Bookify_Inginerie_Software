@@ -1,10 +1,13 @@
 package com.bookifyapp.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.main.HomeScreen
 import com.bookifyapp.presentation.main.SettingsScreen
@@ -14,6 +17,8 @@ import com.bookifyapp.presentation.main.profile.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookSearchScreen
 import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
+import com.bookifyapp.presentation.main.profile.removeBook.BookRemovingScreen
+import com.bookifyapp.presentation.main.profile.removeBook.BookRemovingViewModel
 
 @Composable
 fun MainNavGraph(
@@ -25,6 +30,7 @@ fun MainNavGraph(
     val bookAddingViewModel: BookAddingViewModel = hiltViewModel() // ViewModel specific BookSearch
 
 
+
     NavHost(
         navController = bottomNavController,
         route = Graph.MAIN,
@@ -33,12 +39,19 @@ fun MainNavGraph(
         composable(route = BottomBarItem.Home.route){
             HomeScreen()
         }
+        composable(route = BottomBarItem.Profile.route) {
 
-        composable(route = BottomBarItem.Profile.route){
+            // De fiecare dată când intrăm pe Profile → Reîncarcă lista din server
+            LaunchedEffect(Unit) {
+                profileViewModel.refreshBooks()
+            }
+
             ProfileScreen(
                 navController = bottomNavController,
-                viewModel = profileViewModel)
+                viewModel = profileViewModel
+            )
         }
+
 
         composable(route = BottomBarItem.Settings.route){
             SettingsScreen(
@@ -59,11 +72,21 @@ fun MainNavGraph(
             )
         }
 
+        composable(
+            route = Screen.BookRemove.route,
+            arguments = listOf(navArgument("bookId") { type = NavType.IntType })
+        ) { entry ->
+            val bookId = entry.arguments?.getInt("bookId") ?: 0
+            val bookRemovingVM: BookRemovingViewModel = hiltViewModel()
+            val profileVM: ProfileViewModel = hiltViewModel()  // ADĂUGAT
 
-
-//        composable(route = Screen.BookDetails.route){
-//            //argument("")
-//        }
+            BookRemovingScreen(
+                navController = bottomNavController,
+                viewModel = bookRemovingVM,
+                profileViewModel = profileVM,  // ADĂUGAT
+                bookId = bookId
+            )
+        }
 
     }
 }

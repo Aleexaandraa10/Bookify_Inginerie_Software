@@ -17,8 +17,6 @@ import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 
-//import coil.compose.rememberAsyncImagePainter
-
 @Composable
 fun BookSearchScreen(
     navController: NavHostController,
@@ -63,15 +61,7 @@ fun BookSearchScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-//        LazyColumn(modifier = Modifier.fillMaxSize()) {
-//            items(state.books) { book ->
-//                BookItem(book = book, onClick = {
-//                    //TODO: Show Book Details using OpenLibraryAPI
-//                    //navController.navigate("book_details/${book.title}")
-//                    profileViewModel.addBook(book)
-//                })
-//            }
-//        }
+
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(state.books) { book ->
                 BookItem(book = book, onClick = {
@@ -84,6 +74,7 @@ fun BookSearchScreen(
                             msg,
                             Toast.LENGTH_SHORT
                         ).show()
+
 
                         profileViewModel.refreshBooks()
                         navController.popBackStack()
