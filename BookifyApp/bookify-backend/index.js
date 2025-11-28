@@ -11,7 +11,7 @@ app.use(express.json());
 
 // ruta "/" — test
 app.get("/", (req, res) => {
-    res.send("Backend-ul Bookify merge! 🔥");
+    res.send("Backend-ul Bookify merge! ");
 });
 
 // endpoint de test
@@ -31,11 +31,20 @@ app.get("/books", async (req, res) => {
 app.post("/users/init", verifyToken, async (req, res) => {
     try {
         const firebaseUid = req.firebaseUid;
-        const { email, username } = req.body;
+
+        // extragem TOATE datele primite de la aplicația Android
+        const {
+            email,
+            username,
+            age,
+            country,
+            bio,
+            photoUrl
+        } = req.body;
 
         const pool = await getConnection();
 
-        // verifică dacă userul există
+        // verificăm dacă userul deja există în SQL
         const existing = await pool.request()
             .input("firebaseUid", firebaseUid)
             .query("SELECT Id FROM Users WHERE FirebaseUid = @firebaseUid");
@@ -44,15 +53,21 @@ app.post("/users/init", verifyToken, async (req, res) => {
             return res.json({ sqlUserId: existing.recordset[0].Id });
         }
 
-        // nu există → creează user
+        // dacă nu există → îl inserăm cu toate câmpurile
         const insert = await pool.request()
             .input("firebaseUid", firebaseUid)
             .input("email", email)
             .input("username", username)
+            .input("age", age)
+            .input("country", country)
+            .input("bio", bio)
+            .input("photoUrl", photoUrl)
             .query(`
-                INSERT INTO Users (FirebaseUid, Email, Username)
+                INSERT INTO Users
+                    (FirebaseUid, Email, Username, Age, Country, Bio, PhotoUrl, CreatedAt, LastLogin)
                 OUTPUT INSERTED.Id
-                VALUES (@firebaseUid, @email, @username)
+                VALUES
+                    (@firebaseUid, @email, @username, @age, @country, @bio, @photoUrl, GETDATE(), GETDATE())
             `);
 
         res.json({ sqlUserId: insert.recordset[0].Id });
@@ -62,6 +77,7 @@ app.post("/users/init", verifyToken, async (req, res) => {
         res.status(500).json({ error: "User init failed" });
     }
 });
+
 // endpoint user --> returneaza datele despre user
 app.get("/users/:id", async (req, res) => {
     try {
@@ -230,6 +246,43 @@ app.post("/userbooks/add", async (req, res) => {
         res.status(500).json({ error: "Failed to add book to user library" });
     }
 });
+
+app.post("/userbooks/remove", async (req, res) => {
+    try {
+        const { userId, bookId } = req.body;
+        const pool = await getConnection();
+
+        // 1. verificăm dacă userul are această carte în librărie
+        const existing = await pool.request()
+            .input("userId", userId)
+            .input("bookId", bookId)
+            .query(`
+                SELECT * FROM UserBooks
+                WHERE UserId = @userId AND BookId = @bookId
+            `);
+
+        if (existing.recordset.length === 0) {
+            // 2a. dacă nu există combinația → nu putem șterge
+            return res.json({ message: "Book not found in user library" });
+        }
+
+        // 2b. dacă există → ștergem cartea din UserBooks
+        await pool.request()
+            .input("userId", userId)
+            .input("bookId", bookId)
+            .query(`
+                DELETE FROM UserBooks
+                WHERE UserId = @userId AND BookId = @bookId
+            `);
+
+        res.json({ message: "Book removed from user library" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to remove book from user library" });
+    }
+});
+
 
 // Biblioteca unui user
 app.get("/userbooks/:userId", async (req, res) => {

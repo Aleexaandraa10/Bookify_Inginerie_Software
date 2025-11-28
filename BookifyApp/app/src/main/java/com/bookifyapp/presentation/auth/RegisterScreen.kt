@@ -25,40 +25,44 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
-
-//CAREFULL!!TopAppBar from Material3 IT'S NOT STABLE YET!!(or at least is not marked as stable)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(navController: NavHostController) {
 
     val context = LocalContext.current
     val viewModel: RegisterViewModel = hiltViewModel()
+    val state by viewModel.state.collectAsState()
 
+    // câmpuri din UI
     var email by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var age by remember { mutableStateOf("") }
+    var country by remember { mutableStateOf("") }
+    var bio by remember { mutableStateOf("") }
+    var photoUrl by remember { mutableStateOf("") }
+
     var password by remember { mutableStateOf("") }
     var passwordConfirmation by remember { mutableStateOf("") }
 
-    // Starea ViewModel-ului
-    var registerState by remember { mutableStateOf<String?>(null) }
 
-    // Observăm Flow-ul manual
-    LaunchedEffect(Unit) {
-        viewModel.state.collect { value ->
-            registerState = value
-        }
-    }
-
-    // Reacționăm la starea în Compose
-    LaunchedEffect(registerState) {
-        if (registerState == "success") {
+    // dacă înregistrarea a reușit → navigăm înapoi
+    LaunchedEffect(state.success) {
+        if (state.success) {
             Toast.makeText(context, "Registered successfully!", Toast.LENGTH_SHORT).show()
             navController.popBackStack()
-        } else if (registerState != null) {
-            Toast.makeText(context, registerState, Toast.LENGTH_SHORT).show()
         }
     }
+
+    // afișăm eroarea (dacă apare)
+    LaunchedEffect(state.error) {
+        state.error?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        }
+    }
+
 
     Scaffold(
         topBar = {
@@ -71,38 +75,88 @@ fun RegisterScreen(navController: NavHostController) {
             )
         }
     ) { innerPadding ->
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(innerPadding),
             contentAlignment = Alignment.Center
         ) {
+
             Column {
+
                 TextField(
                     label = { Text("Email") },
                     value = email,
                     onValueChange = { email = it }
                 )
+
+                TextField(
+                    label = { Text("Username") },
+                    value = username,
+                    onValueChange = { username = it }
+                )
+
+                TextField(
+                    label = { Text("Age") },
+                    value = age,
+                    onValueChange = { age = it }
+                )
+
+                TextField(
+                    label = { Text("Country") },
+                    value = country,
+                    onValueChange = { country = it }
+                )
+
+                TextField(
+                    label = { Text("Bio") },
+                    value = bio,
+                    onValueChange = { bio = it }
+                )
+
+                TextField(
+                    label = { Text("Photo URL (optional)") },
+                    value = photoUrl,
+                    onValueChange = { photoUrl = it }
+                )
+
                 TextField(
                     label = { Text("Password") },
                     value = password,
                     onValueChange = { password = it },
                     visualTransformation = PasswordVisualTransformation()
                 )
+
                 TextField(
                     label = { Text("Confirm password") },
                     value = passwordConfirmation,
                     onValueChange = { passwordConfirmation = it },
                     visualTransformation = PasswordVisualTransformation()
                 )
-                Button(onClick = {
-                    if (password != passwordConfirmation) {
-                        Toast.makeText(context, "Passwords do not match!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        viewModel.register(email, password)
+
+
+                Button(
+                    enabled = !state.isLoading,
+                    onClick = {
+                        if (password != passwordConfirmation) {
+                            Toast.makeText(context, "Passwords do not match!", Toast.LENGTH_SHORT).show()
+                        } else if (username.isEmpty()) {
+                            Toast.makeText(context, "Username is required!", Toast.LENGTH_SHORT).show()
+                        } else {
+                            viewModel.register(
+                                email = email,
+                                password = password,
+                                username = username,
+                                age = age.toIntOrNull(),
+                                country = country,
+                                bio = bio,
+                                photoUrl = photoUrl.ifEmpty { null }
+                            )
+                        }
                     }
-                }) {
-                    Text("Register")
+                ) {
+                    Text(if (state.isLoading) "Registering..." else "Register")
                 }
             }
         }

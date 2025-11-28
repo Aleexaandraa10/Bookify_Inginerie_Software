@@ -1,3 +1,6 @@
+// middleware de securitate care verifică
+// dacă token-ul trimis de aplicația voastră provine într-adevăr din Firebase Authentication.
+
 import admin from "firebase-admin";
 import fs from "fs";
 

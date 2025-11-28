@@ -22,7 +22,7 @@ class UserPreferences(private val context: Context) {
         prefs[SQL_USER_ID]
     }
 
-    // salvare userId
+    // salvare userId in momentul cand faci login/register
     suspend fun saveSqlUserId(id: Int) {
         context.dataStore.edit { prefs ->
             prefs[SQL_USER_ID] = id

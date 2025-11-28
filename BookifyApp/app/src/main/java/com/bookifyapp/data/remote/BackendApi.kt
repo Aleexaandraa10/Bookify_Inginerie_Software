@@ -9,7 +9,11 @@ import retrofit2.http.Path
 
 data class InitUserRequest(
     val email: String,
-    val username: String
+    val username: String,
+    val age: Int?,
+    val country: String?,
+    val bio: String?,
+    val photoUrl: String?
 )
 
 data class InitUserResponse(
@@ -38,6 +42,11 @@ data class AddBookToUserRequest(
     val userId: Int,
     val bookId: Int,
     val status: String   // "to_read", "reading", etc.
+)
+
+data class RemoveBookFromUserRequest(
+    val userId: Int,
+    val bookId: Int
 )
 
 data class UserBookItem(
@@ -102,8 +111,12 @@ interface BackendApi {
     @POST("userbooks/add")
     suspend fun addBookToUser(
         @Body body: AddBookToUserRequest
-    ): MessageResponse
+    ): MessageResponse // ne va intoarce un ab de tip MessageResponse
 
+    @POST("userbooks/remove")
+    suspend fun removeBookFromUser(
+        @Body body: RemoveBookFromUserRequest
+    ): MessageResponse
 
 
     @GET("userbooks/{userId}")
