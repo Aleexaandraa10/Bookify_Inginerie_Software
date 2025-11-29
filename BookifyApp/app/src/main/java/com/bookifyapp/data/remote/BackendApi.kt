@@ -5,6 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.GET
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 data class InitUserRequest(
@@ -13,6 +14,23 @@ data class InitUserRequest(
     val age: Int?,
     val country: String?,
     val bio: String?,
+    val photoUrl: String?
+)
+
+data class UserResponse(
+    val id: Int,
+    val firebaseUid: String?,
+    val email: String?,
+    val username: String?,
+    val age: Int?,
+    val country: String?,
+    val bio: String?,
+    val photoUrl: String?
+)
+data class UpdateUserRequest(
+    val username: String?,
+    val bio: String?,
+    val country: String?,
     val photoUrl: String?
 )
 
@@ -90,6 +108,18 @@ interface BackendApi {
         @Header("Authorization") token: String,
         @Body body: InitUserRequest
     ): InitUserResponse
+
+    @GET("users/{id}")
+    suspend fun getUser(
+        @Path("id") userId: Int
+    ): UserResponse
+
+    @PUT("users/{id}/update")
+    suspend fun updateUser(
+        @Path("id") userId: Int,
+        @Body body: UpdateUserRequest
+    ): MessageResponse
+
 
     // ---------------------- BOOKS ----------------------
 

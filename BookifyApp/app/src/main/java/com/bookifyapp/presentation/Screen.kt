@@ -10,6 +10,7 @@ sealed class Screen(val route: String) {
     object BookRemove : Screen("book_remove_screen/{bookId}") {
         fun createRoute(bookId: Int) = "book_remove_screen/$bookId"
     }
+    object EditProfile : Screen("edit_profile_screen")
 
 
     object BookDetails: Screen("book_screen")

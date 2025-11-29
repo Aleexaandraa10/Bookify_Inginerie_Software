@@ -91,13 +91,30 @@ app.get("/users/:id", async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
-        res.json(result.recordset[0]);
+        const u = result.recordset[0];
+
+        // fac asta deoarece backend-ul meu returna toate aceste atribute cu litera mare
+        // si eu am vrut sa le fac cu litere mici ca sa pastrez consistenta
+        //variabilelor prin aplicatie
+        // Vezi in BackendApi --> UserResponse
+
+        res.json({
+            id: u.Id,
+            firebaseUid: u.FirebaseUid,
+            email: u.Email,
+            username: u.Username,
+            age: u.Age,
+            country: u.Country,
+            bio: u.Bio,
+            photoUrl: u.PhotoUrl
+        });
 
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Failed to fetch user" });
     }
 });
+
 // endpoint user --> update date despre user
 app.put("/users/:id/update", async (req, res) => {
     try {

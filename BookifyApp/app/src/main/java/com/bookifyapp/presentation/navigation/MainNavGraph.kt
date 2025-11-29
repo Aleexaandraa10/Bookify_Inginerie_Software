@@ -15,6 +15,7 @@ import com.bookifyapp.presentation.main.profile.ProfileScreen
 import com.bookifyapp.presentation.main.profile.ProfileViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookSearchScreen
+import com.bookifyapp.presentation.main.profile.edit.EditProfileScreen
 import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
 import com.bookifyapp.presentation.main.profile.removeBook.BookRemovingScreen
@@ -45,13 +46,19 @@ fun MainNavGraph(
             LaunchedEffect(Unit) {
                 profileViewModel.refreshBooks()
             }
-
             ProfileScreen(
                 navController = bottomNavController,
                 viewModel = profileViewModel
             )
         }
 
+        composable(Screen.EditProfile.route) {
+            EditProfileScreen(
+                navController = bottomNavController,
+                viewModel = hiltViewModel(),
+                profileViewModel = profileViewModel   // ← trimitem același VM
+            )
+        }
 
         composable(route = BottomBarItem.Settings.route){
             SettingsScreen(
