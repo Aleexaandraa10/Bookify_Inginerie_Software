@@ -15,6 +15,7 @@ import com.bookifyapp.presentation.main.profile.ProfileScreen
 import com.bookifyapp.presentation.main.profile.ProfileViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.main.profile.addBook.BookSearchScreen
+import com.bookifyapp.presentation.main.profile.detailsBook.BookDetailsScreen
 import com.bookifyapp.presentation.main.profile.edit.EditProfileScreen
 import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
@@ -85,13 +86,21 @@ fun MainNavGraph(
         ) { entry ->
             val bookId = entry.arguments?.getInt("bookId") ?: 0
             val bookRemovingVM: BookRemovingViewModel = hiltViewModel()
-            val profileVM: ProfileViewModel = hiltViewModel()  // ADĂUGAT
 
             BookRemovingScreen(
                 navController = bottomNavController,
                 viewModel = bookRemovingVM,
-                profileViewModel = profileVM,  // ADĂUGAT
                 bookId = bookId
+            )
+        }
+
+        composable(
+            route = Screen.BookDetails.route,
+            arguments = listOf(navArgument("book_id") { type = NavType.IntType })
+        ){
+
+            BookDetailsScreen(
+                navController = bottomNavController,
             )
         }
 

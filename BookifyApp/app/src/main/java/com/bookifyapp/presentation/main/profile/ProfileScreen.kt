@@ -335,6 +335,7 @@
 
 package com.bookifyapp.presentation.main.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -350,7 +351,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.bookifyapp.data.remote.UserBookItem
 import com.bookifyapp.presentation.Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -411,11 +411,42 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Text(
-                    text = "Your Library",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp
-                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp)
+
+                ){
+
+                    Text(
+                        text = "Your Library",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Box {
+                        Text(
+                            text = "Filter ▼",
+                            modifier = Modifier
+                                .clickable { viewModel.expanded = true }
+                                .padding(8.dp)
+                        )
+
+                        DropdownMenu(
+                            expanded = viewModel.expanded,
+                            onDismissRequest = { viewModel.expanded = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("To read") }, onClick = {})
+                            DropdownMenuItem(text = { Text("In-Progress") }, onClick = {})
+                            DropdownMenuItem(text = { Text("Read") }, onClick = {})
+                        }
+                    }
+
+                }
+
+
 
                 Spacer(modifier = Modifier.height(10.dp))
             }
@@ -436,7 +467,10 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier
+                            .weight(1f)
+                            .clickable(onClick = {navController.navigate(Screen.BookDetails.createRoute(book.bookId))})
+                        ) {
                             Text(book.title ?: "Unknown", fontWeight = FontWeight.Medium)
                             Text(book.author ?: "Unknown author", fontSize = 14.sp)
                         }

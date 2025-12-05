@@ -1,5 +1,6 @@
 package com.bookifyapp.presentation.main.profile
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -36,6 +37,10 @@ class ProfileViewModel @Inject constructor(
         private set
 
     // ---------------- BOOK LIST ----------------
+
+
+    var expanded by mutableStateOf(false)
+
     var userBookItems by mutableStateOf<List<UserBookItem>>(emptyList())
         private set
 
@@ -83,8 +88,10 @@ class ProfileViewModel @Inject constructor(
     // ---------------- LOAD BOOKS ----------------
     suspend fun loadUserBooks(userId: Int) {
         try {
+            Log.d("ProfileViewModel", "Loading books for user ID: $userId")
             val response = backendApi.getUserBooks(userId)
             userBookItems = response
+            Log.d("ProfileViewModel", "Books loaded: ${response.size}")
 
         } catch (e: Exception) {
             e.printStackTrace()

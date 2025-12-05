@@ -16,7 +16,6 @@ import com.bookifyapp.presentation.main.profile.ProfileViewModel
 fun BookRemovingScreen(
     navController: NavHostController,
     viewModel: BookRemovingViewModel = hiltViewModel(),
-    profileViewModel: ProfileViewModel,   // ADĂUGAT
     bookId: Int,
 ) {
     val state by viewModel.state.collectAsState()
@@ -26,7 +25,6 @@ fun BookRemovingScreen(
         state.successMessage?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
 
-            profileViewModel.refreshBooks()   // ADĂUGAT — REÎNCARCĂ LISTA
             navController.popBackStack()
         }
     }

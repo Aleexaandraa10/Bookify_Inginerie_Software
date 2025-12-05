@@ -5,6 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
@@ -40,6 +41,31 @@ data class InitUserResponse(
 
 // --- BOOKS ---
 
+data class BookDetailsResponse(
+    @Json(name = "Id")
+    val id: Int,
+
+    @Json(name = "OpenLibraryId")
+    val openLibraryId: String?,
+
+    @Json(name = "Title")
+    val title: String?,
+
+    @Json(name = "Author")
+    val author: String?,
+
+    @Json(name = "CoverUrl")
+    val coverUrl: String?,
+
+    @Json(name = "PublishedYear")
+    val publishedYear: Int?,
+
+    @Json(name = "Language")
+    val language: String?
+)
+
+
+
 data class AddOrGetBookRequest(
     val openLibraryId: String,
     val title: String,
@@ -56,11 +82,57 @@ data class AddOrGetBookResponse(
 
 // --- USERBOOKS ---
 
+data class UserBooksDetails(
+    @Json(name = "UserId")
+    val userId: Int,
+
+    @Json(name = "BookId")
+    val bookId: Int,
+
+    @Json(name = "Status")
+    val status: String,
+
+    @Json(name = "Rating")
+    val rating: Int?,
+
+    @Json(name = "Notes")
+    val notes: String?,
+
+    @Json(name = "CurrentPage")
+    val currentPage: Int?,
+
+    @Json(name = "Privacy")
+    val privacy: String?
+)
+
+data class GetUserBooksResponse(
+    val userBooks: UserBooksDetails
+)
+
+
 data class AddBookToUserRequest(
     val userId: Int,
     val bookId: Int,
     val status: String   // "to_read", "reading", etc.
 )
+
+
+data class UpdateBookDetailsRequest(
+    val userId: Int,
+
+    val bookId: Int,
+
+    val status: String,
+
+    val rating: Int?,
+
+    val notes: String?,
+
+    val currentPage: Int?,
+
+    val privacy: String?
+)
+
 
 data class RemoveBookFromUserRequest(
     val userId: Int,
@@ -123,6 +195,12 @@ interface BackendApi {
 
     // ---------------------- BOOKS ----------------------
 
+    @GET("books/{bookId}")
+    suspend fun getBook(
+        @Path("bookId") bookId: Int
+    ): BookDetailsResponse
+
+
     @POST("books/addOrGet")
     suspend fun addOrGetBook(
         @Body body: AddOrGetBookRequest
@@ -134,6 +212,12 @@ interface BackendApi {
 
     data class MessageResponse(val message: String)
 
+
+    @GET("userbooks/details/{bookId}")
+    suspend fun getUserBook(
+        @Path("bookId") bookId: Int
+    ): GetUserBooksResponse
+
     @POST("userbooks/add")
     suspend fun addBookToUser(
         @Body body: AddBookToUserRequest
@@ -144,9 +228,12 @@ interface BackendApi {
         @Body body: RemoveBookFromUserRequest
     ): MessageResponse
 
+    @PUT("userbooks/update")
+    suspend fun updateBookDetails(
+        @Body body: UpdateBookDetailsRequest
+    ): MessageResponse
 
     @GET("userbooks/{userId}")
-
     suspend fun getUserBooks(
         @Path("userId") userId: Int
     ): List<UserBookItem>

@@ -192,6 +192,9 @@ app.post("/books/addOrGet", async (req, res) => {
         res.status(500).json({ error: "Failed to add/get book" });
     }
 });
+
+
+
 // endpoint --> carte cu detalii
 app.get("/books/:id", async (req, res) => {
     try {
@@ -215,6 +218,36 @@ app.get("/books/:id", async (req, res) => {
 
 
 ///// ENDPOINTURI USERBOOKS
+
+
+
+// endpoint --> carte cu detalii
+app.get("/userbooks/details/:id", async (req, res) => {
+    try {
+        const pool = await getConnection();
+
+        const result = await pool.request()
+            .input("id", req.params.id)
+            .query("SELECT * FROM UserBooks WHERE BookId = @id");
+
+        console.log(result)
+
+        if (result.recordset.length === 0) {
+            return res.status(404).json({ error: "Book not found" });
+        }
+
+        res.json({userBooks: result.recordset[0]});
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch book" });
+    }
+});
+
+
+
+
+
 // Leagă userul de carte → adaugă în biblioteca lui
 app.post("/userbooks/add", async (req, res) => {
     try {
@@ -300,6 +333,44 @@ app.post("/userbooks/remove", async (req, res) => {
     }
 });
 
+
+// Actualizează detalii despre carte
+app.put("/userbooks/update", async (req, res) => {
+
+    const {
+        userId,
+        bookId,
+        status,
+        rating,
+        notes,
+        currentPage,
+        privacy
+    } = req.body;
+
+    const pool = await getConnection();
+
+    await pool.request()
+        .input("userId", userId)
+        .input("bookId", bookId)
+        .input("status", status)
+        .input("rating", rating)
+        .input("notes", notes)
+        .input("currentPage", currentPage)
+        .input("privacy", privacy)
+        .query(`
+            UPDATE UserBooks
+            SET Status = @status,
+                Rating = @rating,
+                Notes = @notes,
+                CurrentPage = @currentPage,
+                Privacy = @privacy,
+                UpdatedAt = GETDATE()
+            WHERE UserId = @userId AND BookId = @bookId
+        `);
+
+    return res.json({ message: "Succesfully updated!" });
+
+});
 
 // Biblioteca unui user
 app.get("/userbooks/:userId", async (req, res) => {

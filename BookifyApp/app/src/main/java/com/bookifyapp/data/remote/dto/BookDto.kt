@@ -19,16 +19,16 @@ data class BookDto(
     val coverI: Int? = null,
 
     @field:Json(name = "ebook_access")
-    val ebookAccess: String,
+    val ebookAccess: String? = null,
 
     @field:Json(name = "edition_count")
-    val editionCount: Int,
+    val editionCount: Int? = null,
 
     @field:Json(name = "first_publish_year")
-    val firstPublishYear: Int,
+    val firstPublishYear: Int? = null,
 
     @field:Json(name = "has_fulltext")
-    val hasFulltext: Boolean,
+    val hasFulltext: Boolean? =null,
 
     val ia: List<String>? = null,
 
@@ -46,7 +46,7 @@ data class BookDto(
     val lendingIdentifierS: String? = null,
 
     @field:Json(name = "public_scan_b")
-    val publicScanB: Boolean,
+    val publicScanB: Boolean? = null,
 
     val title: String
 )
