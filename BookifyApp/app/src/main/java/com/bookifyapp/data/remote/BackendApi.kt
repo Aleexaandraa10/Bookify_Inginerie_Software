@@ -213,8 +213,9 @@ interface BackendApi {
     data class MessageResponse(val message: String)
 
 
-    @GET("userbooks/details/{bookId}")
+    @GET("userbooks/details/{userId}/{bookId}")
     suspend fun getUserBook(
+        @Path("userId") userId: Int,
         @Path("bookId") bookId: Int
     ): GetUserBooksResponse
 

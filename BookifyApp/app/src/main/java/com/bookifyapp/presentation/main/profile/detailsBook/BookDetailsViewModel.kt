@@ -83,7 +83,9 @@ class BookDetailsViewModel @Inject constructor(
     fun loadBookDetails() {
         viewModelScope.launch {
             try {
-                val userBook = backendApi.getUserBook(bookId)
+                val userId = userPrefs.sqlUserIdFlow.first()!!
+
+                val userBook = backendApi.getUserBook(userId = userId, bookId = bookId)
                 val book = backendApi.getBook(bookId)
 
                 title = book.title ?: ""

@@ -222,13 +222,14 @@ app.get("/books/:id", async (req, res) => {
 
 
 // endpoint --> carte cu detalii
-app.get("/userbooks/details/:id", async (req, res) => {
+app.get("/userbooks/details/:userId/:bookId", async (req, res) => {
     try {
         const pool = await getConnection();
 
         const result = await pool.request()
-            .input("id", req.params.id)
-            .query("SELECT * FROM UserBooks WHERE BookId = @id");
+            .input("userId", req.params.userId)
+            .input("bookId", req.params.bookId)
+            .query("SELECT * FROM UserBooks WHERE BookId = @bookId AND UserId = @userId");
 
         console.log(result)
 
