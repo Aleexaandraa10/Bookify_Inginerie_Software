@@ -20,7 +20,6 @@ class ProfileViewModel @Inject constructor(
     private val backendApi: BackendApi
 ) : ViewModel() {
 
-    // ---------------- USER INFO ----------------
     var email by mutableStateOf("")
         private set
 
@@ -36,76 +35,73 @@ class ProfileViewModel @Inject constructor(
     var sqlUserId by mutableStateOf<Int?>(null)
         private set
 
-    // ---------------- BOOK LIST ----------------
-
-
     var expanded by mutableStateOf(false)
 
     var userBookItems by mutableStateOf<List<UserBookItem>>(emptyList())
         private set
 
+    var selectedFilter by mutableStateOf("All")
+
+    val filteredBooks: List<UserBookItem>
+        get() {
+            return when (selectedFilter) {
+                "To read" -> userBookItems.filter { it.status == "to_read" }
+                "In-Progress" -> userBookItems.filter { it.status == "Reading" }
+                "Read" -> userBookItems.filter { it.status == "Read" }
+                else -> userBookItems
+            }
+        }
 
     init {
         viewModelScope.launch {
-
-            // 1. Email din Firebase
             email = com.google.firebase.auth.FirebaseAuth
                 .getInstance()
                 .currentUser
                 ?.email ?: ""
 
-            // 2. User ID din DataStore
             val id = userPrefs.sqlUserIdFlow.first()
             sqlUserId = id
 
             if (id != null) {
-
-                // 3. Încărcăm profilul userului
                 loadUserProfile(id)
-
-                // 4. Încărcăm lista de cărți
                 loadUserBooks(id)
             }
         }
     }
 
-
-    // ---------------- LOAD USER PROFILE ----------------
     private suspend fun loadUserProfile(userId: Int) {
         try {
             val user = backendApi.getUser(userId)
-
             username = user.username ?: ""
             bio = user.bio ?: ""
             country = user.country ?: ""
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-
-    // ---------------- LOAD BOOKS ----------------
     suspend fun loadUserBooks(userId: Int) {
         try {
             Log.d("ProfileViewModel", "Loading books for user ID: $userId")
             val response = backendApi.getUserBooks(userId)
             userBookItems = response
             Log.d("ProfileViewModel", "Books loaded: ${response.size}")
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    // Pentru refresh automat
+    fun updateFilter(newFilter: String) {
+        selectedFilter = newFilter
+        expanded = false
+    }
+
     fun refreshBooks() {
         viewModelScope.launch {
             sqlUserId?.let { loadUserBooks(it) }
         }
     }
 
-    // Pentru refreshul profilului (după edit)
     fun refreshProfile() {
         viewModelScope.launch {
             sqlUserId?.let { loadUserProfile(it) }
