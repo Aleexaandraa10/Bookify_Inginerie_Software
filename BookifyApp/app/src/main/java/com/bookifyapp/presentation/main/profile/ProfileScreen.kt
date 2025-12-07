@@ -359,7 +359,7 @@ fun ProfileScreen(
     navController: NavHostController,
     viewModel: ProfileViewModel
 ) {
-    val books = viewModel.userBookItems
+    val books = viewModel.filteredBooks
 
     val scrollState = rememberScrollState()
 
@@ -377,7 +377,6 @@ fun ProfileScreen(
                 .fillMaxSize()
         ) {
 
-            // ——— TOT CE NU SE SCROLEAZĂ ———
             Column(
                 modifier = Modifier
                     .verticalScroll(scrollState)
@@ -411,13 +410,11 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 10.dp)
-
-                ){
+                ) {
 
                     Text(
                         text = "Your Library",
@@ -428,30 +425,41 @@ fun ProfileScreen(
 
                     Box {
                         Text(
-                            text = "Filter ▼",
+                            text = if (viewModel.selectedFilter == "All") "Filter ▼" else "${viewModel.selectedFilter} ▼",
                             modifier = Modifier
                                 .clickable { viewModel.expanded = true }
-                                .padding(8.dp)
+                                .padding(8.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
                         )
 
                         DropdownMenu(
                             expanded = viewModel.expanded,
                             onDismissRequest = { viewModel.expanded = false }
                         ) {
-                            DropdownMenuItem(text = { Text("To read") }, onClick = {})
-                            DropdownMenuItem(text = { Text("In-Progress") }, onClick = {})
-                            DropdownMenuItem(text = { Text("Read") }, onClick = {})
+                            DropdownMenuItem(
+                                text = { Text("All Books") },
+                                onClick = { viewModel.updateFilter("All") }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("To read") },
+                                onClick = { viewModel.updateFilter("To read") }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("In-Progress") },
+                                onClick = { viewModel.updateFilter("In-Progress") }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Read") },
+                                onClick = { viewModel.updateFilter("Read") }
+                            )
                         }
                     }
-
                 }
-
-
 
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            // ——— LISTA SCROLLABILĂ ———
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -469,7 +477,7 @@ fun ProfileScreen(
                     ) {
                         Column(modifier = Modifier
                             .weight(1f)
-                            .clickable(onClick = {navController.navigate(Screen.BookDetails.createRoute(book.bookId))})
+                            .clickable(onClick = { navController.navigate(Screen.BookDetails.createRoute(book.bookId)) })
                         ) {
                             Text(book.title ?: "Unknown", fontWeight = FontWeight.Medium)
                             Text(book.author ?: "Unknown author", fontSize = 14.sp)
@@ -488,7 +496,6 @@ fun ProfileScreen(
                 }
             }
 
-            // ——— BUTONUL FIX ———
             Button(
                 onClick = { navController.navigate(Screen.BookSearch.route) },
                 modifier = Modifier
