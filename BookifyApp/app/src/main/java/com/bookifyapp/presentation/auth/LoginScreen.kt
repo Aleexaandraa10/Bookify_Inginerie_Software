@@ -27,82 +27,88 @@ import com.bookifyapp.presentation.navigation.Graph
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import android.widget.Toast
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.bookifyapp.presentation.ui.theme.BookifyScreen
 
-
-//CAREFULL!!TopAppBar from Material3 IT'S NOT STABLE YET!!(or at least is not marked as stable)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavHostController) {
-
+fun LoginScreen(
+    navController: NavHostController,
+    viewModel: LoginViewModel = hiltViewModel()
+) {
     val context = LocalContext.current
-    val viewModel: LoginViewModel = hiltViewModel()
-
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var loginState by remember { mutableStateOf<String?>(null) }
 
-    // Observăm starea ViewModel
+    // Observăm ViewModel state
     LaunchedEffect(Unit) {
         viewModel.state.collect { value ->
             loginState = value
         }
     }
 
-    // Feedback către utilizator
+    // Feedback
     LaunchedEffect(loginState) {
-        if (loginState == "success") {
-            Toast.makeText(context, "Logged in successfully!", Toast.LENGTH_SHORT).show()
-            navController.navigate(Graph.MAIN) {
-                popUpTo(Graph.AUTH) { inclusive = true }
-                launchSingleTop = true
+        when (loginState) {
+            "success" -> {
+                Toast.makeText(context, "Logged in successfully!", Toast.LENGTH_SHORT).show()
+                navController.navigate(Graph.MAIN) {
+                    popUpTo(Graph.AUTH) { inclusive = true }
+                    launchSingleTop = true
+                }
             }
-        } else if (loginState != null) {
-            Toast.makeText(context, loginState, Toast.LENGTH_SHORT).show()
+            null -> Unit
+            else -> Toast.makeText(context, loginState, Toast.LENGTH_SHORT).show()
         }
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Login") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
+    // --- STRUCTURA UI --- //
+    BookifyScreen { ui ->
+
+        Text(
+            text = "Welcome back!",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        ui.TextField(
+            value = username,
+            onValueChange = { username = it },
+            label = "Email"
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        ui.TextField(
+            value = password,
+            onValueChange = { password = it },
+            label = "Password",
+            isPassword = true
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        Button(onClick = { viewModel.login(username, password) }) {
+            Text("Login")
         }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            Column {
-                TextField(
-                    label = { Text("Email") },
-                    value = username,
-                    onValueChange = { username = it }
-                )
-                TextField(
-                    label = { Text("Password") },
-                    value = password,
-                    onValueChange = { password = it },
-                    visualTransformation = PasswordVisualTransformation()
-                )
-                Button(onClick = {
-                    viewModel.login(username, password)
-                }) {
-                    Text("Login")
-                }
-                Text(
-                    text = "Don't have an account?",
-                    modifier = Modifier.clickable {
-                        navController.navigate(Screen.Register.route)
-                    }
-                )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Don't have an account?",
+            modifier = Modifier.clickable {
+                navController.navigate(Screen.Register.route)
             }
-        }
+        )
     }
+
 }
