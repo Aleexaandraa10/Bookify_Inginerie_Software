@@ -39,6 +39,7 @@ import com.bookifyapp.R
 fun BookifyScreen(
     modifier: Modifier = Modifier,
     centered: Boolean = true,
+    cardWidthFraction: Float = 0.88f,
     content: @Composable ColumnScope.(BookifyComponents) -> Unit
 ) {
     val components = BookifyComponents()
@@ -76,7 +77,7 @@ fun BookifyScreen(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(0.88f),
+            modifier = Modifier.fillMaxWidth(cardWidthFraction),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface

@@ -54,19 +54,6 @@ fun BottomNavBar(navController: NavHostController) {
 
     val bottomBarDestination = screens.any { it.route == currentDestination?.route }
 
-    //only if the current destination is a bottom bar destination
-    //then show the bottom bar
-//    if (bottomBarDestination) {
-//        NavigationBar(containerColor =  Color(0xFFFFB9B9).copy(alpha = 0.15f) ) {
-//            screens.forEach { screen ->
-//                AddItem(
-//                    screen = screen,
-//                    currentDestination = currentDestination,
-//                    navController = navController
-//                )
-//            }
-//        }
-//    }
     if (bottomBarDestination) {
         Box(
             modifier = Modifier

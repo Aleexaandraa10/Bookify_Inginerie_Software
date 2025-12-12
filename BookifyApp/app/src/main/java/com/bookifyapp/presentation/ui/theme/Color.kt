@@ -15,3 +15,5 @@ val OldLace = Color(0xFFFFF4E4)
 val PowderBlush = Color(0xFFFFB9B9)
 val BlackCherry = Color(0xFF580804)
 val SmokyRose = Color(0xFF8C5E50)
+val SoftBeige = Color(0xFFF3E8DC)
+
