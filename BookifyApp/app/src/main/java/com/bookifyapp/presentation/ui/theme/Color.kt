@@ -12,6 +12,6 @@ val Pink40 = Color(0xFF7D5260)
 
 val Black = Color(0xFF000000)
 val OldLace = Color(0xFFFFF4E4)
-val PowderBlush = Color(0xFFFFB9B9)
+val PowderBlush = Color(0xC3FFB9B9)
 val BlackCherry = Color(0xFF580804)
 val SmokyRose = Color(0xFF8C5E50)

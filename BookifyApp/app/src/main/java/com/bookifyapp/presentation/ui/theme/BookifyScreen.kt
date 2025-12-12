@@ -13,10 +13,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Card
@@ -31,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.bookifyapp.R
 
@@ -38,61 +43,86 @@ import com.bookifyapp.R
 @Composable
 fun BookifyScreen(
     modifier: Modifier = Modifier,
-    centered: Boolean = true,
     content: @Composable ColumnScope.(BookifyComponents) -> Unit
 ) {
     val components = BookifyComponents()
+    val colors = MaterialTheme.colorScheme
+    val bookifyComponents = GenericShape { size, _ ->
+        moveTo(0f, 0f)
+        lineTo(size.width, 0f)
+        lineTo(size.width, size.height * 0.75f)
 
-    Box(
+        quadraticTo(
+            size.width * 0.75f,
+            size.height * 0.95f,
+            size.width * 0.5f,
+            size.height * 0.85f
+        )
+
+        quadraticTo(
+            size.width * 0.25f,
+            size.height * 0.75f,
+            0f,
+            size.height * 0.9f
+        )
+
+        close()
+    }
+
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp),
-        contentAlignment = if (centered) Alignment.Center else Alignment.TopCenter
+            .background(colors.background)
     ) {
 
+        /* ---------- HEADER ROZ (FIGMA) ---------- */
         Box(
             modifier = Modifier
-                .size(100.dp)
-                .align(Alignment.TopCenter)
-                .offset(y = (100).dp)
-                .shadow(
-                    0.dp,
-                    CircleShape,
-                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
-                )
-                .background(MaterialTheme.colorScheme.surface, CircleShape),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .height(280.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.open_book),
-                contentDescription = "Bookify Logo",
-                modifier = Modifier.size(85.dp),
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
-                    MaterialTheme.colorScheme.primary
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .height(320.dp)
+                    .clip(bookifyComponents)
+                    .background(
+                        color = colors.primary
+                    )
+            ) {
+
+                Image(
+                    painter = painterResource(id = R.drawable.library),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
                 )
-            )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                        )
+                )
+            }
+
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(0.88f),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            elevation = CardDefaults.cardElevation(6.dp)
-        ) {
+        Spacer(modifier = Modifier.height(48.dp))
 
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                content(components)
-            }
+        /* ---------- CONTENT ---------- */
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 25.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            content(components)
         }
     }
 }
+
 
 class BookifyComponents {
 
@@ -106,19 +136,19 @@ class BookifyComponents {
         TextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(label, color = MaterialTheme.colorScheme.primary) },
+            label = { Text(label, color = MaterialTheme.colorScheme.onPrimary) },
 
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
                     12.dp,
                     RoundedCornerShape(14.dp),
-                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    ambientColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.30f),
+                    spotColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.45f)
                 )
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
                     shape = RoundedCornerShape(14.dp)
                 ),
 
@@ -139,7 +169,7 @@ class BookifyComponents {
                 unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent,
 
-                cursorColor = MaterialTheme.colorScheme.primary,
+                cursorColor = MaterialTheme.colorScheme.onPrimary,
             )
         )
     }

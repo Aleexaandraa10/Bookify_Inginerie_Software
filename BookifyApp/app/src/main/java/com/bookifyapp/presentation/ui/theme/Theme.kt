@@ -21,8 +21,8 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = BlackCherry,
-    onPrimary = OldLace,
+    primary = PowderBlush,
+    onPrimary = BlackCherry,
     secondary = SmokyRose,
     background = OldLace,
     surface = OldLace,

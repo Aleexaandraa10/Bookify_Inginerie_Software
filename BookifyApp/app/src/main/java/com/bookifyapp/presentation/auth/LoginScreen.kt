@@ -74,8 +74,8 @@ fun LoginScreen(
 
         Text(
             text = "Welcome back!",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onPrimary
         )
 
         Spacer(Modifier.height(16.dp))
