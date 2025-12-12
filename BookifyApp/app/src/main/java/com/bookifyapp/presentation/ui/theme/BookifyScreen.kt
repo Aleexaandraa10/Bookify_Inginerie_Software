@@ -43,6 +43,8 @@ import com.bookifyapp.R
 @Composable
 fun BookifyScreen(
     modifier: Modifier = Modifier,
+    centered: Boolean = true,
+    cardWidthFraction: Float = 0.88f,
     content: @Composable ColumnScope.(BookifyComponents) -> Unit
 ) {
     val components = BookifyComponents()
@@ -109,16 +111,24 @@ fun BookifyScreen(
 
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
-
-        /* ---------- CONTENT ---------- */
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 25.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Card(
+            modifier = Modifier.fillMaxWidth(cardWidthFraction),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(6.dp)
         ) {
-            content(components)
+
+            /* ---------- CONTENT ---------- */
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 25.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                content(components)
+            }
         }
     }
 }
