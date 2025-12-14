@@ -147,10 +147,10 @@ fun BookItem(book: Book, onClick: () -> Unit) {
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = book.authorName?.joinToString(", ") ?: "Unknown author",
+                text = book.authorName.joinToString(", "),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

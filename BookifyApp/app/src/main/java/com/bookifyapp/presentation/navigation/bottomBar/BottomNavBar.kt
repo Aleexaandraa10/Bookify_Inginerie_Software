@@ -37,9 +37,10 @@ import androidx.compose.ui.layout.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.border
 import androidx.compose.foundation.indication
-
-
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 
 
 @Composable
@@ -54,24 +55,34 @@ fun BottomNavBar(navController: NavHostController) {
 
     val bottomBarDestination = screens.any { it.route == currentDestination?.route }
 
+    val colors = MaterialTheme.colorScheme
+
     if (bottomBarDestination) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 20.dp)
-                .padding(horizontal = 24.dp),
+                .padding(bottom = 10.dp)
+                .drawBehind {
+                    val borderSize = .5.dp.toPx()
+
+                    drawLine(
+                        color = colors.onPrimary.copy(alpha = 0.3f),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, 0f),
+
+                        strokeWidth = borderSize
+                    )
+                },
             contentAlignment = Alignment.BottomCenter
         ) {
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp),
-                shape = RoundedCornerShape(28.dp), // ca la cardul de login
+                    .height(80.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface // crem
-                ),
-                elevation = CardDefaults.cardElevation(10.dp) // shadow soft, ca la login
+                    containerColor = colors.surface // crem
+                )
             ) {
                 NavigationBar(
                     containerColor = Color.Transparent,
@@ -100,6 +111,7 @@ fun RowScope.AddItem(
         it.route == screen.route
     } == true
 
+    val colors = MaterialTheme.colorScheme
 
     NavigationBarItem(
         selected = isSelected,
@@ -116,8 +128,8 @@ fun RowScope.AddItem(
         colors = NavigationBarItemDefaults.colors(
             indicatorColor = Color.Transparent,
 
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            selectedTextColor = MaterialTheme.colorScheme.primary,
+            selectedIconColor = colors.onPrimary,
+            selectedTextColor = colors.onPrimary,
 
             unselectedIconColor = Color.DarkGray.copy(alpha = 0.7f),
             unselectedTextColor = Color.DarkGray.copy(alpha = 0.7f)
@@ -127,7 +139,7 @@ fun RowScope.AddItem(
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .padding(top = 10.dp) // poziționare verticală corectă
+                    .padding(top = 10.dp)
                     .height(40.dp)
                     .indication(
                         interactionSource = remember { MutableInteractionSource() },
@@ -138,7 +150,7 @@ fun RowScope.AddItem(
                         if (isSelected) {
                             it
                                 .background(
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                    color = colors.onPrimary.copy(alpha = 0.10f),
                                     shape = RoundedCornerShape(50)
                                 )
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -153,7 +165,7 @@ fun RowScope.AddItem(
                     contentDescription = screen.title,
                     modifier = Modifier.size(22.dp),
                     tint = if (isSelected)
-                        MaterialTheme.colorScheme.primary
+                        colors.onPrimary
                     else
                         Color.DarkGray.copy(alpha = 0.7f)
                 )
@@ -165,7 +177,7 @@ fun RowScope.AddItem(
             Text(
                 text = screen.title,
                 color = if (isSelected)
-                    MaterialTheme.colorScheme.primary
+                    colors.onPrimary
                 else
                     Color.DarkGray.copy(alpha = 0.7f)
             )

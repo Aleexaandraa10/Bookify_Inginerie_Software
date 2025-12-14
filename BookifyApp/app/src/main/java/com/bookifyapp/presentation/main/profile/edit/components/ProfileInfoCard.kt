@@ -31,6 +31,7 @@ fun ProfileInfoCard(
             containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
         ),
         modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 24.dp)
     ) {
         Column(
             modifier = Modifier.padding(20.dp),

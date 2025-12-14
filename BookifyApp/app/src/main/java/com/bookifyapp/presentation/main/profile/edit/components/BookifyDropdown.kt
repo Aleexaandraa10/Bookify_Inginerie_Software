@@ -2,15 +2,20 @@ package com.bookifyapp.presentation.main.profile.edit.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,61 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.bookifyapp.presentation.ui.theme.SoftBeige
 
-//@Composable
-//fun BookifyDropdown(
-//    options: List<String>,
-//    selected: String,
-//    onSelected: (String) -> Unit
-//) {
-//    var expanded by remember { mutableStateOf(false) }
-//
-//    Box {
-//        TextButton(onClick = { expanded = true }) {
-//            Text("Filter ▼", color = MaterialTheme.colorScheme.primary)
-//        }
-//
-//        DropdownMenu(
-//            expanded = expanded,
-//            onDismissRequest = { expanded = false },
-//            shape = RoundedCornerShape(16.dp)
-//        ) {
-//            options.forEach { option ->
-//
-//                val isSelected = option == selected
-//
-//                val bgColor by animateColorAsState(
-//                    if (isSelected)
-//                        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-//                    else
-//                        Color.Transparent,
-//                    label = "selectedBg"
-//                )
-//
-//                DropdownMenuItem(
-//                    text = {
-//                        Text(
-//                            text = option,
-//                            fontWeight = if (isSelected)
-//                                FontWeight.SemiBold
-//                            else
-//                                FontWeight.Normal
-//                        )
-//                    },
-//                    onClick = {
-//                        onSelected(option)
-//                        expanded = false
-//                    },
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .background(bgColor)
-//                )
-//            }
-//        }
-//    }
-//}
 @Composable
 fun BookifyDropdown(
     options: List<String>,
@@ -88,8 +40,35 @@ fun BookifyDropdown(
     var expanded by remember { mutableStateOf(false) }
 
     Box {
-        TextButton(onClick = { expanded = true }) {
-            Text("Filter ▼", color = MaterialTheme.colorScheme.primary)
+
+        TextButton(
+            onClick = { expanded = true },
+            modifier = Modifier
+                .background(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .padding(horizontal = 12.dp)
+        ) {
+
+            Text(
+                text = selected.ifBlank { "Filter" },
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(Modifier.width(4.dp))
+
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = "Open filter",
+                tint = MaterialTheme.colorScheme.onPrimary
+            )
         }
 
         DropdownMenu(
@@ -152,3 +131,4 @@ fun BookifyDropdown(
         }
     }
 }
+

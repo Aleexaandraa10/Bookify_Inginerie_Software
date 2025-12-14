@@ -1,43 +1,55 @@
 package com.bookifyapp.presentation.main.profile.detailsBook
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.bookifyapp.presentation.main.profile.edit.components.BookifyDropdown
+import com.bookifyapp.presentation.components.Header
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +61,7 @@ fun BookDetailsScreen(
 
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
 
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let {
@@ -63,77 +76,135 @@ fun BookDetailsScreen(
         }
     }
 
-    Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text("Book Details") }) }
-    ) { padding ->
+    Scaffold { padding ->
 
         Column(
             modifier = Modifier
-                .padding(padding)
-                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // -----------------------
+            // BOOK DETAILS HEADER
+            // -----------------------
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .drawBehind {
+                        val borderSize = .5.dp.toPx()
+                        drawLine(
+                            color = colors.onPrimary,
+                            start = Offset(0f, size.height),
+                            end = Offset(size.width, size.height),
+                            strokeWidth = borderSize
+                        )
+                    }
+                    .fillMaxWidth()
+            ) {
+                IconButton(
+                    onClick = { navController.popBackStack() }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
+                        contentDescription = "Back",
+                        tint = colors.onPrimary
+                    )
+                }
+
+                Spacer(Modifier.width(80.dp))
+
+                Text(
+                    text = "Book details",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.onPrimary
+                )
+
+                Spacer(Modifier.width(90.dp))
+
+                IconButton(
+                    onClick = viewModel::saveBookDetailsChanges,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Done,
+                        contentDescription = "SaveChanges",
+                        tint = colors.onPrimary
+                    )
+                }
+            }
+
+            Header()
 
             // -----------------------
             // TITLE + AUTHOR
             // -----------------------
-            Text(text = viewModel.title, style = MaterialTheme.typography.headlineSmall)
-            Text(text = "by ${viewModel.author}", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = viewModel.title,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+            Text(
+                text = "by ${viewModel.author}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
             Spacer(Modifier.height(20.dp))
 
 
+            // linie despartitoare
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.onSurface.copy(alpha = 0.2f))
+            )
+
+            Spacer(Modifier.height(20.dp))
             // -----------------------
             // STATUS – dropdown
             // -----------------------
-            val statuses = listOf("To Read", "Reading", "Read")
-            var expanded by remember { mutableStateOf(false) }
-
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { expanded = !expanded }
-            ) {
-                OutlinedTextField(
-                    value = viewModel.status,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Status") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
+            val statuses = listOf("To Read", "In Progress", "Read")
+            Row {
+                BookifyDropdown(
+                    options = statuses,
+                    selected = viewModel.status,
+                    onSelected = viewModel::onStatusChanged
                 )
-
-                ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    statuses.forEach { status ->
-                        DropdownMenuItem(
-                            text = { Text(status) },
-                            onClick = {
-                                viewModel.onStatusChanged(status)
-                                expanded = false
-                            }
-                        )
-                    }
-                }
             }
-
             Spacer(Modifier.height(20.dp))
 
 
             // -----------------------
             // RATING – slider
             // -----------------------
-            Text("Rating: ${viewModel.rating}/5")
-            Slider(
-                value = viewModel.rating.toFloat(),
-                onValueChange = { viewModel.rating = it.toInt() },
-                steps = 3, // 1–5
-                valueRange = 1f..5f
-            )
+                Row (modifier = Modifier.padding(horizontal = 24.dp)) {
+                    for (i in 1..5) {
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = "Star $i",
+                            tint = if (i <= viewModel.rating)
+                                MaterialTheme.colorScheme.onPrimary
+                            else
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable {
+                                    viewModel.rating = i
+                                }
+                        )
+
+                        Spacer(Modifier.width(4.dp))
+                    }
+                }
 
             Spacer(Modifier.height(20.dp))
-
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.onSurface.copy(alpha = 0.2f))
+            )
+            Spacer(Modifier.height(20.dp))
 
             // -----------------------
             // CURRENT PAGE – slider
@@ -141,11 +212,11 @@ fun BookDetailsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(horizontal = 24.dp)
             ) {
                 Text(
                     text = "Current Page",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.bodyLarge
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -165,7 +236,7 @@ fun BookDetailsScreen(
                         },
                         modifier = Modifier.width(100.dp),
                         singleLine = true,
-                        label = { Text("Page") },
+                        placeholder = { Text("Page") },
                         keyboardOptions = KeyboardOptions.Default.copy(
                             keyboardType = KeyboardType.Number
                         ),
@@ -174,18 +245,23 @@ fun BookDetailsScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(15.dp))
 
 
             // -----------------------
             // PRIVACY – switch
             // -----------------------
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Privacy: ${if (viewModel.privacy == "public") "Public" else "Private"}")
+                Text(
+                    text = "Privacy: ${if (viewModel.privacy == "public") "Public" else "Private"}",
+                    style = MaterialTheme.typography.bodyLarge
+                )
                 Switch(
                     checked = viewModel.privacy == "public",
                     onCheckedChange = {
@@ -194,7 +270,7 @@ fun BookDetailsScreen(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(15.dp))
 
 
             // -----------------------
@@ -204,21 +280,13 @@ fun BookDetailsScreen(
                 value = viewModel.notes,
                 onValueChange = { viewModel.notes = it },
                 label = { Text("Notes") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
                 maxLines = 4
             )
 
             Spacer(Modifier.height(30.dp))
-
-
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.saveBookDetailsChanges() }
-            ) {
-                Text("Save")
-            }
         }
     }
-
-
 }

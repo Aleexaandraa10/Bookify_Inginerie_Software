@@ -4,9 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
@@ -15,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.main.profile.edit.components.BookifyDropdown
@@ -33,10 +30,7 @@ fun ProfileScreen(
 
     Scaffold { padding ->
 
-        BookifyScreen(
-            cardWidthFraction = 1.00f,
-            centered = false
-        ) {
+        BookifyScreen{
 
             // PROFILE INFO
             ProfileInfoCard(
@@ -53,12 +47,13 @@ fun ProfileScreen(
 
             // LIBRARY HEADER + FILTER
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Your Library",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -66,7 +61,7 @@ fun ProfileScreen(
                     options = listOf(
                         "All Books",
                         "To read",
-                        "In-Progress",
+                        "In Progress",
                         "Read"
                     ),
                     selected = viewModel.selectedFilter,
@@ -80,7 +75,8 @@ fun ProfileScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f) //
+                    .weight(1f)
+                    .padding(horizontal = 24.dp)
             ) {
                 items(books) { book ->
                     Row(
@@ -127,14 +123,13 @@ fun ProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(18.dp),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 2.dp,
-                    pressedElevation = 8.dp,
-                    hoveredElevation = 6.dp
+                shape = RoundedCornerShape(
+                        topStart = 25.dp,
+                        topEnd = 25.dp
                 )
             ) {
-                Text("Add book")
+                Text("Add book",
+                        style = MaterialTheme.typography.titleSmall)
             }
         }
     }

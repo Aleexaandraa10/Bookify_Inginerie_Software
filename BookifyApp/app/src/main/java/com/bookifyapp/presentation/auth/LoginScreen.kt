@@ -1,40 +1,20 @@
 package com.bookifyapp.presentation.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.navigation.Graph
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.LaunchedEffect
-import android.widget.Toast
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.bookifyapp.presentation.ui.theme.BookifyScreen
+import com.bookifyapp.presentation.components.Header
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,14 +27,12 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var loginState by remember { mutableStateOf<String?>(null) }
 
-    // Observăm ViewModel state
     LaunchedEffect(Unit) {
         viewModel.state.collect { value ->
             loginState = value
         }
     }
 
-    // Feedback
     LaunchedEffect(loginState) {
         when (loginState) {
             "success" -> {
@@ -69,46 +47,55 @@ fun LoginScreen(
         }
     }
 
-    // --- STRUCTURA UI --- //
-    BookifyScreen { ui ->
+    Column(modifier = Modifier.fillMaxSize()) {
 
-        Text(
-            text = "Welcome back!",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onPrimary
-        )
+        Header()
 
-        Spacer(Modifier.height(16.dp))
+        /* ---------- CARD + CONTENT ---------- */
+        BookifyScreen { ui ->
 
-        ui.TextField(
-            value = username,
-            onValueChange = { username = it },
-            label = "Email"
-        )
+            Text(
+                text = "Welcome back!",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
 
-        ui.TextField(
-            value = password,
-            onValueChange = { password = it },
-            label = "Password",
-            isPassword = true
-        )
+            ui.TextField(
+                value = username,
+                onValueChange = { username = it },
+                label = "Email"
+            )
 
-        Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
 
-        Button(onClick = { viewModel.login(username, password) }) {
-            Text("Login")
-        }
+            ui.TextField(
+                value = password,
+                onValueChange = { password = it },
+                label = "Password",
+                isPassword = true
+            )
 
-        Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
 
-        Text(
-            text = "Don't have an account?",
-            modifier = Modifier.clickable {
-                navController.navigate(Screen.Register.route)
+            Button(
+                onClick = { viewModel.login(username, password) },
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Login")
             }
-        )
-    }
 
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = "Don't have an account?",
+                modifier = Modifier.clickable {
+                    navController.navigate(Screen.Register.route)
+                }
+            )
+        }
+    }
 }

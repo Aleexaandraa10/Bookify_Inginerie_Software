@@ -1,20 +1,21 @@
 package com.bookifyapp.presentation.auth
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.ui.theme.BookifyScreen
+import com.bookifyapp.presentation.components.Header
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,136 +73,158 @@ fun RegisterScreen(
         }
     }
 
-    /* ---------- UI ROOT ---------- */
-    BookifyScreen { ui ->
+    val colors = MaterialTheme.colorScheme
 
-        /* ---------- HEADER ---------- */
-        Text(
-            text = "Sign Up",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onPrimary
-        )
+    Column(modifier = Modifier.fillMaxSize()) {
 
-        Spacer(Modifier.height(24.dp))
+        Header()
 
-        if (step == 1) {
+        /* ---------- UI ROOT ---------- */
+        BookifyScreen { ui ->
 
-            ui.TextField(
-                value = email,
-                onValueChange = { email = it },
-                label = "Email"
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            ui.TextField(
-                value = username,
-                onValueChange = { username = it },
-                label = "Username"
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            ui.TextField(
-                value = password,
-                onValueChange = { password = it },
-                label = "Password",
-                isPassword = true
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            ui.TextField(
-                value = passwordConfirmation,
-                onValueChange = { passwordConfirmation = it },
-                label = "Confirm password",
-                isPassword = true
+            /* ---------- HEADER ---------- */
+            Text(
+                text = "Sign Up",
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.onPrimary
             )
 
             Spacer(Modifier.height(24.dp))
 
-            Button(
-                enabled = !state.isLoading,
-                onClick = { if (validateStep1()) step = 2 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(128.dp)
-            ) {
-                Text(
-                    text = "Next",
-                    fontWeight = FontWeight.Bold
+            if (step == 1) {
+
+                ui.TextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = "Email"
                 )
-            }
 
-        } else {
+                Spacer(Modifier.height(12.dp))
 
-            ui.TextField(
-                value = age,
-                onValueChange = { age = it },
-                label = "Age (optional)"
-            )
+                ui.TextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    label = "Username"
+                )
 
-            Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
 
-            ui.TextField(
-                value = country,
-                onValueChange = { country = it },
-                label = "Country (optional)"
-            )
+                ui.TextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = "Password",
+                    isPassword = true
+                )
 
-            Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
 
-            ui.TextField(
-                value = bio,
-                onValueChange = { bio = it },
-                label = "Bio (optional)"
-            )
+                ui.TextField(
+                    value = passwordConfirmation,
+                    onValueChange = { passwordConfirmation = it },
+                    label = "Confirm password",
+                    isPassword = true
+                )
 
-            Spacer(Modifier.height(12.dp))
-
-            ui.TextField(
-                value = photoUrl,
-                onValueChange = { photoUrl = it },
-                label = "Photo URL (optional)"
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            Row {
-                OutlinedButton(
-                    enabled = !state.isLoading,
-                    onClick = { step = 1 },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(128.dp)
-                ) {
-                    Text("Back")
-                }
-
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.height(24.dp))
 
                 Button(
                     enabled = !state.isLoading,
-                    onClick = {
-                        if (!validateStep1()) {
-                            step = 1
-                            return@Button
-                        }
-                        viewModel.register(
-                            email = email,
-                            password = password,
-                            username = username,
-                            age = age.toIntOrNull(),
-                            country = country.ifBlank { "" },
-                            bio = bio.ifBlank { "" },
-                            photoUrl = photoUrl.ifBlank { null }
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(128.dp)
+                    onClick = { if (validateStep1()) step = 2 },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
-                        text = if (state.isLoading) "Registering..." else "Create account",
+                        text = "Next",
                         fontWeight = FontWeight.Bold
                     )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = "Already have an account?",
+                    modifier = Modifier.clickable {
+                        navController.navigate(Screen.Login.route)
+                    }
+                )
+
+            } else {
+
+                ui.TextField(
+                    value = age,
+                    onValueChange = { age = it },
+                    label = "Age (optional)"
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                ui.TextField(
+                    value = country,
+                    onValueChange = { country = it },
+                    label = "Country (optional)"
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                ui.TextField(
+                    value = bio,
+                    onValueChange = { bio = it },
+                    label = "Bio (optional)"
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                ui.TextField(
+                    value = photoUrl,
+                    onValueChange = { photoUrl = it },
+                    label = "Photo URL (optional)"
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                Row {
+                    OutlinedButton(
+                        enabled = !state.isLoading,
+                        onClick = { step = 1 },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 24.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Back")
+                    }
+
+                    Spacer(Modifier.width(12.dp))
+
+                    Button(
+                        enabled = !state.isLoading,
+                        onClick = {
+                            if (!validateStep1()) {
+                                step = 1
+                                return@Button
+                            }
+                            viewModel.register(
+                                email = email,
+                                password = password,
+                                username = username,
+                                age = age.toIntOrNull(),
+                                country = country.ifBlank { "" },
+                                bio = bio.ifBlank { "" },
+                                photoUrl = photoUrl.ifBlank { null }
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 24.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = if (state.isLoading) "Registering..." else "Create account",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

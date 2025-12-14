@@ -48,20 +48,20 @@ fun SettingsScreen(
                     modifier = Modifier
                         .size(68.dp)
                         .padding(bottom = 16.dp),
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary)
                 )
                 Text(
                     text = "Oh no... you are leaving!",
-                    fontSize = 22.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "Are you sure?",
-                    fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -78,7 +78,7 @@ fun SettingsScreen(
                     )
                 ) {
                     Text(
-                        text = "Logout",
+                        text = "Log Out",
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 16.sp
                     )

@@ -72,7 +72,7 @@ class BookAddingViewModel @Inject constructor(
                 AddBookToUserRequest(
                     userId = userId,
                     bookId = savedBook.bookId,
-                    status = "to_read"
+                    status = "To Read"
                 )
             )
 

@@ -31,7 +31,6 @@ class ProfileViewModel @Inject constructor(
 
     var country by mutableStateOf("")
         private set
-
     var sqlUserId by mutableStateOf<Int?>(null)
         private set
 

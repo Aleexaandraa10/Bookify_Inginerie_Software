@@ -10,10 +10,11 @@ import com.bookifyapp.R
 
 /* ---------- FONT FAMILY ---------- */
 
-val Lillex = FontFamily(
+val Lilex = FontFamily(
     Font(R.font.lilex_light, FontWeight.Light),
     Font(R.font.lilex_regular, FontWeight.Normal),
-    Font(R.font.lilex_medium, FontWeight.Medium)
+    Font(R.font.lilex_medium, FontWeight.Medium),
+    Font(R.font.lilex_bold, FontWeight.Bold)
 )
 
 /* ---------- TYPOGRAPHY ---------- */
@@ -22,39 +23,54 @@ val Typography = Typography(
 
     /* 🔹 Body text / input text */
     bodyLarge = TextStyle(
-        fontFamily = Lillex,
+        fontFamily = Lilex,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = 20.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     ),
 
     /* 🔹 Smaller body (TextField text) */
     bodyMedium = TextStyle(
-        fontFamily = Lillex,
+        fontFamily = Lilex,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
+        fontSize = 18.sp,
         lineHeight = 20.sp
     ),
 
-    /* 🔹 Big titles (Register / Login title) */
+    bodySmall = TextStyle(
+        fontFamily = Lilex,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 15.sp
+    ),
+
     titleLarge = TextStyle(
-        fontFamily = Lillex,
-        fontWeight = FontWeight.Medium,
-        fontSize = 48.sp,
+        fontFamily = Lilex,
+        fontWeight = FontWeight.Bold,
+        fontSize = 40.sp,
         lineHeight = 52.sp
     ),
 
-    /* 🔹 Section titles / buttons */
+    /* 🔹 Big titles (Register / Login title) */
     titleMedium = TextStyle(
-        fontFamily = Lillex,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp
+        fontFamily = Lilex,
+        fontWeight = FontWeight.Bold,
+        fontSize = 25.sp,
+        lineHeight = 30.sp
+    ),
+
+    /* 🔹 Section titles / buttons */
+    titleSmall = TextStyle(
+        fontFamily = Lilex,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 20.sp
     ),
 
     /* 🔹 Labels (Email / Password) */
     labelSmall = TextStyle(
-        fontFamily = Lillex,
+        fontFamily = Lilex,
         fontWeight = FontWeight.Light,
         fontSize = 11.sp,
         lineHeight = 16.sp,
