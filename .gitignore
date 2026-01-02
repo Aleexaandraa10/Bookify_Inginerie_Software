@@ -1,0 +1,26 @@
+# --- Android ---
+/build
+.gradle
+.cxx
+.externalNativeBuild
+/captures
+local.properties
+
+# --- IDE Settings (IntelliJ / Android Studio) ---
+.idea/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+
+# --- Node.js / Backend ---
+node_modules/
+**/node_modules/
+npm-debug.log
+
+# --- System ---
+.DS_Store
+Thumbs.db
+
+# --- Secrets ---
+**/serviceAccountKey.json
