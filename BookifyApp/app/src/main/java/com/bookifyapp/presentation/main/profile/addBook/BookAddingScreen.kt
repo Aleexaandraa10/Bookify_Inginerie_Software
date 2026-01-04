@@ -15,6 +15,7 @@ import com.bookifyapp.domain.model.Book
 import com.bookifyapp.presentation.main.profile.ProfileViewModel
 import kotlinx.coroutines.launch
 import android.widget.Toast
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -22,99 +23,137 @@ fun BookSearchScreen(
     navController: NavHostController,
     profileViewModel: ProfileViewModel,
     bookAddingViewModel: BookAddingViewModel
-){
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val state = bookAddingViewModel.booksState
 
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
 
-    Column{
-        OutlinedTextField(
-            label = { Text("Title") },
-            value = bookAddingViewModel.title,
-            onValueChange = { bookAddingViewModel.onTitleChange(it) },
-        )
-        OutlinedTextField(
-            label = { Text("Author Name") },
-            value = bookAddingViewModel.authorName,
-            onValueChange = { bookAddingViewModel.onAuthorNameChange(it) },
-        )
-        Button(onClick = bookAddingViewModel::searchBooksToAdd) {
-            Text("Search")
-        }
-
-        val state = bookAddingViewModel.booksState
-
-        if(state.isLoading) {
-            CircularProgressIndicator()
-        }
-
-        if(state.error.isNotBlank()){
-
-            Text(
-                text = state.error,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxSize()
-                    .padding(horizontal = 20.dp)
-                    .align(Alignment.CenterHorizontally)
+        // CARD pentru zona de căutare
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            elevation = CardDefaults.cardElevation(6.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
             )
-        }
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
-        Spacer(modifier = Modifier.height(16.dp))
+                // TITLE FIELD
+                OutlinedTextField(
+                    label = { Text("Title") },
+                    value = bookAddingViewModel.title,
+                    onValueChange = { bookAddingViewModel.onTitleChange(it) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(state.books) { book ->
-                BookItem(book = book, onClick = {
+                Spacer(modifier = Modifier.height(12.dp))
 
-                    scope.launch {
-                        val msg = bookAddingViewModel.addBookToLibrary(book)
+                // AUTHOR FIELD
+                OutlinedTextField(
+                    label = { Text("Author Name") },
+                    value = bookAddingViewModel.authorName,
+                    onValueChange = { bookAddingViewModel.onAuthorNameChange(it) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                        Toast.makeText(
-                            context,
-                            msg,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                Spacer(modifier = Modifier.height(20.dp))
 
-
-                        profileViewModel.refreshBooks()
-                        navController.popBackStack()
-                    }
-                })
-
+                // SEARCH BUTTON — vișiniu ca în Login
+                Button(
+                    onClick = bookAddingViewModel::searchBooksToAdd,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Search", color = MaterialTheme.colorScheme.onPrimary)
+                }
             }
         }
 
+        Spacer(modifier = Modifier.height(20.dp))
 
+        // Loading
+        if (state.isLoading) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        }
+
+        // Error
+        if (state.error.isNotBlank()) {
+            Text(
+                text = state.error,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        // RESULTS LIST
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 10.dp)
+        ) {
+            items(state.books) { book ->
+                BookItem(
+                    book = book,
+                    onClick = {
+                        scope.launch {
+                            val msg = bookAddingViewModel.addBookToLibrary(book)
+
+                            Toast
+                                .makeText(context, msg, Toast.LENGTH_SHORT)
+                                .show()
+
+                            profileViewModel.refreshBooks()
+                            navController.popBackStack()
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 
-
 @Composable
 fun BookItem(book: Book, onClick: () -> Unit) {
-    Row(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 8.dp)
+            .padding(vertical = 6.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
-//        // Coperta
-//        if (book.cover_i != null) {
-//            Image(
-//                painter = rememberAsyncImagePainter(getCoverUrl(book.cover_i)),
-//                contentDescription = book.title,
-//                modifier = Modifier.size(60.dp)
-//            )
-//        }
-
-//        Spacer(modifier = Modifier.width(16.dp))
-
-        // Titlu și autor
-        Column {
-            Text(text = book.title, style = MaterialTheme.typography.bodyLarge)
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = book.authorName?.joinToString(", ") ?: "Autor necunoscut",
+                text = book.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = book.authorName.joinToString(", "),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
     }
 }
+

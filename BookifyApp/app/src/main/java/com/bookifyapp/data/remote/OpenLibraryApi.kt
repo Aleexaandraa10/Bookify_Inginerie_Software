@@ -10,7 +10,9 @@ interface OpenLibraryApi {
     @GET("search.json")
     suspend fun searchBooks(
         @Query("title") title: String?=null,
-        @Query("author_name") authorName: String?=null,
+//        @Query("author_name") authorName: String?=null,
+        @Query("author") authorName: String?=null,//Pentru a merge
+        //cautarea dupa autor sau titlu
         @Query("limit") limit: Int = 20,
 
         //For getting only the fields we need

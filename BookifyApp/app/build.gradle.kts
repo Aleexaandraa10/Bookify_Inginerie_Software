@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
+    implementation(libs.androidx.compose.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -105,5 +106,5 @@ dependencies {
     // Jetpack DataStore
     implementation("androidx.datastore:datastore-preferences:1.0.0")
 
-
+    implementation("io.coil-kt:coil-compose:2.6.0")
 }

@@ -24,6 +24,7 @@ class EditProfileViewModel @Inject constructor(
     var username by mutableStateOf("")
     var bio by mutableStateOf("")
     var country by mutableStateOf("")
+    var photoUrl by mutableStateOf("")
 
     private val _state = MutableStateFlow(EditProfileState())
     val state: StateFlow<EditProfileState> = _state
@@ -36,12 +37,15 @@ class EditProfileViewModel @Inject constructor(
             username = user.username ?: ""
             bio = user.bio ?: ""
             country = user.country ?: ""
+            photoUrl = user.photoUrl ?: ""
         }
     }
 
     fun onUsernameChange(value: String) { username = value }
     fun onBioChange(value: String) { bio = value }
     fun onCountryChange(value: String) { country = value }
+
+    fun onPhotoUrlChange(value: String) { photoUrl = value }
 
     fun saveChanges() {
         viewModelScope.launch {
@@ -50,7 +54,9 @@ class EditProfileViewModel @Inject constructor(
 
                 val resp = backendApi.updateUser(
                     userId,
-                    UpdateUserRequest(username, bio, country, null)
+                    //UpdateUserRequest(username, bio, country, null)
+                    //Mai sus se pierde photoUrl-ul
+                    UpdateUserRequest(username, bio, country, photoUrl)
                 )
 
                 _state.value = EditProfileState(successMessage = resp.message)

@@ -64,6 +64,14 @@ fun EditProfileScreen(
                 label = { Text("Country") }
             )
 
+            Spacer(Modifier.height(10.dp))
+
+            OutlinedTextField(
+                value = viewModel.photoUrl,
+                onValueChange = viewModel::onPhotoUrlChange,
+                label = { Text("Photo URL") }
+            )
+
             Spacer(Modifier.height(20.dp))
 
             Button(
