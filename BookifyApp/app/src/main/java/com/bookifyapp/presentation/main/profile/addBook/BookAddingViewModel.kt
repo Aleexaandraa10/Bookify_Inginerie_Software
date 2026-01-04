@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 @HiltViewModel
 class BookAddingViewModel @Inject constructor(
     private val searchBooksToAddUseCase: SearchBooksToAddUseCase,
-    private val backendApi: BackendApi,
+    private val backendApi: BackendApi,//ne va da ce este in AppModule
     private val userPrefs: UserPreferences
 ) : ViewModel() {
 

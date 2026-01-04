@@ -396,7 +396,11 @@ app.get("/userbooks/:userId", async (req, res) => {
 });
 
 
-const PORT = 3000;
+// const PORT = 3000;
+// app.listen(PORT, () => {
+//     console.log(`Bookify backend running on http://localhost:${PORT}`);
+// });
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Bookify backend running on http://localhost:${PORT}`);
-});
+    console.log(`Server is running on port ${PORT}`);
+});//Pentru render

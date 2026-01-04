@@ -7,10 +7,10 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class BookDto(
     @field:Json(name = "author_key")
-    val authorKey: List<String>,
+    val authorKey: List<String>? = null,
 
     @field:Json(name="author_name")
-    val authorName: List<String>,
+    val authorName: List<String>? = null,
 
     @field:Json(name="cover_edition_key")
     val coverEditionKey: String? = null,
@@ -55,7 +55,6 @@ fun BookDto.toBook(): Book {
     return Book(
         key = key,
         title = title,
-        authorName = authorName,
-        //coverI = coverI
+        authorName = if (authorName.isNullOrEmpty()) listOf("Unknown author") else authorName
     )
 }

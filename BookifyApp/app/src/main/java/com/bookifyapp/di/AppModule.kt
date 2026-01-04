@@ -46,7 +46,7 @@ object AppModule {
     }
 
     @Provides
-    @Singleton
+    @Singleton//Mi se da aceeasi instanta la fiecare apel, pentru eficienta
     fun provideOpenLibraryRepository(openLibraryApi: OpenLibraryApi): OpenLibraryRepository {
         return OpenLibraryRepositoryImpl(openLibraryApi)
     }
@@ -66,6 +66,10 @@ object AppModule {
             .build()
             .create(BackendApi::class.java)
     }
+    //Atunci cand se va folosi o instanta pentru BackendApi,
+    //se va folosi functia de mai sus
+
+
 
     @Provides
     @Singleton
