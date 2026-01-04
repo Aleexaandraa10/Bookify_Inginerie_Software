@@ -9,6 +9,10 @@ class OpenLibraryRepositoryImpl @Inject constructor(
     private val api: OpenLibraryApi
 ): OpenLibraryRepository {
     override suspend fun searchBooks(title: String, authorName: String): List<BookDto> {
+        if (title.isBlank() && authorName.isBlank()) return emptyList()
+        if (title.isBlank()) return api.searchBooks(null, authorName = authorName).docs
+        if (authorName.isBlank()) return api.searchBooks(title = title, null).docs
         return api.searchBooks(title = title, authorName = authorName).docs
-    }
+    }//Permite cautarea prin titlu sau autor
+    //desi suprascrie ce e in interfata, foloseste ce e in api
 }

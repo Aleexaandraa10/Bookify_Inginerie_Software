@@ -60,6 +60,8 @@ fun RegisterScreen(navController: NavHostController) {
     LaunchedEffect(state.error) {
         state.error?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            //Nu afisam in productie eroarea pr-zisa
+//            Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show()
         }
     }
 

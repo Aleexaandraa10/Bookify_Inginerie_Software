@@ -14,7 +14,8 @@ fun NavGraphBuilder.authNavGraph(
     navigation(
         route = Graph.AUTH,
         startDestination = Screen.Login.route
-    ){
+    ){//Asta insemna ca atunci cand avem navController.navigate(Screen.Login.route)
+        //mergem la ecranul de login
         composable(route = Screen.Login.route){
             LoginScreen(navController = navController)
         }
