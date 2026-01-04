@@ -1,26 +1,39 @@
-# --- Android ---
+# --- Android Core ---
+*.iml
+.gradle/
+local.properties
+/.idea/
+.idea/
+.DS_Store
 /build
-.gradle
-.cxx
-.externalNativeBuild
 /captures
+.externalNativeBuild
+.cxx
 local.properties
 
-# --- IDE Settings (IntelliJ / Android Studio) ---
-.idea/
+# --- Android - Recursive Checks ---
+# Ignoră folderele build și .idea oriunde s-ar afla în subfoldere
+**/build/
 **/.idea/
-*.iml
-*.ipr
-*.iws
+**/.gradle/
+
+# --- Kotlin ---
+.kotlin/
+**.kotlin_module
 
 # --- Node.js / Backend ---
 node_modules/
 **/node_modules/
 npm-debug.log
+yarn-error.log
+.env
 
-# --- System ---
-.DS_Store
+# --- System Files ---
 Thumbs.db
+Desktop.ini
+.DS_Store
 
 # --- Secrets ---
 **/serviceAccountKey.json
+*.jks
+*.keystore
