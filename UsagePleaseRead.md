@@ -33,7 +33,7 @@ Since the backend is hosted in the cloud:
 2.  Select your emulator or physical device.
 3.  Press **Run (▶)**.
 
-The app will automatically connect to the live server (`https://bookify-api...onrender.com`).
+The app will automatically connect to the live server (`https://...onrender.com`).
 *Note: Since the backend is hosted on the Render Free Tier, the first request after a period of inactivity might take ~50 seconds (Cold Start). Please be patient.*
 
 ### Important Notes for Developers

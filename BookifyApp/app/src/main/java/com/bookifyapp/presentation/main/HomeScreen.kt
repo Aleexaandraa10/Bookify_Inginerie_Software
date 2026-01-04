@@ -59,7 +59,7 @@ fun HomeScreen(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (photoUrl != null) {
+            if (photoUrl != null && photoUrl != "") {
                 AsyncImage(
                     model = photoUrl,
                     contentDescription = "User Photo",

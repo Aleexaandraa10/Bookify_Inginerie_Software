@@ -44,8 +44,8 @@ class ProfileViewModel @Inject constructor(
     val filteredBooks: List<UserBookItem>
         get() {
             return when (selectedFilter) {
-                "To read" -> userBookItems.filter { it.status == "to_read" }
-                "In-Progress" -> userBookItems.filter { it.status == "Reading" }
+                "To read" -> userBookItems.filter { it.status == "To read" }
+                "In Progress" -> userBookItems.filter { it.status == "In Progress" }
                 "Read" -> userBookItems.filter { it.status == "Read" }
                 else -> userBookItems
             }

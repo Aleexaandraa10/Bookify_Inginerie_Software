@@ -162,7 +162,7 @@ fun BookDetailsScreen(
             // -----------------------
             // STATUS – dropdown
             // -----------------------
-            val statuses = listOf("To Read", "In Progress", "Read")
+            val statuses = listOf("To read", "In Progress", "Read")
             Row {
                 BookifyDropdown(
                     options = statuses,
