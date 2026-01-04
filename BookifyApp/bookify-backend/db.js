@@ -1,13 +1,13 @@
-// db.js
 import sql from "mssql";
 
 const config = {
-  user: "echipa",
-  password: "Bookify1*",              // parola dată de coleg
-  server: "bookifyserver.database.windows.net",
-  database: "bookifybase",
+  // Aici citim din setarile Render, nu mai scriem direct în cod
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER,
+  database: process.env.DB_DATABASE,
   options: {
-    encrypt: true,                    // necesar pentru Azure SQL
+    encrypt: true,
     trustServerCertificate: false
   }
 };

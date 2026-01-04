@@ -17,46 +17,40 @@ Welcome to the Bookify repository. This project is a Monorepo containing both th
 
 ---
 
-## How to Run the Backend (Server)
-The backend logic is located inside the `BookifyApp/bookify-backend` folder.
+## Cloud Architecture & "Plug & Play" Setup
 
-1.  Open your terminal.
-2.  Navigate to the backend directory:
-    ```bash
-    cd BookifyApp/bookify-backend
-    ```
-3.  Install dependencies (required after first clone or whenever dependencies change):
-    ```bash
-    npm install
-    ```
-    *(Note: `node_modules` is ignored in Git to save space and prevent conflicts. You must run this command locally.)*
-4.  Start the server:
-    ```bash
-    npm start
-    ```
+This project has been migrated to a fully cloud-based architecture. **You do NOT need to run the Node.js server locally anymore.**
+
+### Technology Stack
+* **Android App:** Kotlin, Jetpack Compose (MVVM Architecture).
+* **Backend API:** Node.js + Express (Hosted on **Render Cloud**).
+* **Database:** Microsoft Azure SQL Database.
+* **Authentication:** Firebase Authentication (Google).
+
+### How to Run the App
+Since the backend is hosted in the cloud:
+1.  Open the project in Android Studio (as described above).
+2.  Select your emulator or physical device.
+3.  Press **Run (▶)**.
+
+The app will automatically connect to the live server (`https://bookify-api...onrender.com`).
+*Note: Since the backend is hosted on the Render Free Tier, the first request after a period of inactivity might take ~50 seconds (Cold Start). Please be patient.*
+
+### Important Notes for Developers
+* **No Local Server:** You do not need to run `npm start` or install `node_modules` locally unless you are specifically developing/debugging backend features.
+* **No `serviceAccountKey.json`:** The local Firebase key file is no longer required. The backend handles authentication securely using environment variables configured in the Cloud.
 
 ---
 
 ## Git Troubleshooting
 
 ### "My `.idea` folder disappeared after a pull!"
-**This is intentional.** We have removed `.idea` files from Git because they contain user-specific settings (like window layout and local paths) that cause conflicts between team members.
-* **Solution:** Simply restart Android Studio or click "File > Sync Project with Gradle Files". The IDE will regenerate a fresh, clean `.idea` folder for you automatically.
-
-### "I don't see `node_modules`!"
-**This is intentional.**
-* **Solution:** Run `npm install` in the backend folder.
+**This is intentional.** We have removed `.idea` files from Git because they contain user-specific settings that cause conflicts.
+* **Solution:** Restart Android Studio or click "File > Sync Project with Gradle Files".
 
 ### What NOT to Commit
-Our `.gitignore` is configured to block these automatically, but please ensure you never force-add:
+Our `.gitignore` is configured to block these automatically:
 * `node_modules/`
 * `.idea/`
-* `build/` (and `app/build/`)
-* `local.properties` (contains your local SDK path)
-
----
-
-## Tech Stack
-* **Android:** Kotlin, Jetpack Compose.
-* **Backend:** Node.js, Express.
-* **Architecture:** MVVM (Model-View-ViewModel).
+* `build/`
+* `local.properties`
