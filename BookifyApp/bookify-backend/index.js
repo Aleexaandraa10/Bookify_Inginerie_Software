@@ -3,6 +3,8 @@ import express from "express";
 import cors from "cors";
 import { getConnection } from "./db.js";
 import { verifyToken } from "./verifyToken.js";
+import sql from "mssql";
+
 
 
 const app = express();
@@ -144,6 +146,39 @@ app.put("/users/:id/update", async (req, res) => {
         res.status(500).json({ error: "Profile update failed" });
     }
 });
+
+// endpoint user --> profil public vizibil din grup
+app.get("/users/:id/public", async (req, res) => {
+  try {
+    const pool = await getConnection();
+
+    const result = await pool.request()
+      .input("id", req.params.id)
+      .query(`
+        SELECT Id, Username, Email, Bio, Country, PhotoUrl
+        FROM Users
+        WHERE Id = @id
+      `);
+
+    if (result.recordset.length === 0) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const u = result.recordset[0];
+    res.json({
+      id: u.Id,
+      username: u.Username,
+      email : u.Email,
+      bio: u.Bio,
+      country: u.Country,
+      photoUrl: u.PhotoUrl
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch public user profile" });
+  }
+});
+
 
 
 ///// ENDPOINTURI BOOK
@@ -394,6 +429,38 @@ app.get("/userbooks/:userId", async (req, res) => {
         res.status(500).json({ error: "Failed to fetch user library" });
     }
 });
+
+// Biblioteca unui user accesat din grup
+app.get("/users/:userId/public-books", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const status = req.query.status || "ALL";
+
+    const pool = await getConnection();
+    const result = await pool.request()
+      .input("userId", sql.Int, userId)
+      .input("status", sql.NVarChar, status)
+      .query(`
+        SELECT
+          B.Id AS bookId,
+          B.Title AS title,
+          B.Author AS author,
+          UB.Status AS status
+        FROM UserBooks UB
+        JOIN Books B ON UB.BookId = B.Id
+        WHERE UB.UserId = @userId
+          AND UB.Privacy = 'public'
+          AND (@status = 'ALL' OR UB.Status = @status)
+        ORDER BY ISNULL(UB.UpdatedAt, UB.AddedAt) DESC
+      `);
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch public books" });
+  }
+});
+
 
 
 //GROUPS:

@@ -17,6 +17,8 @@ import com.bookifyapp.data.remote.dto.JoinGroupRequest
 import com.bookifyapp.data.remote.dto.LeaveGroupRequest
 import com.bookifyapp.data.remote.dto.MessageDto
 import com.bookifyapp.data.remote.dto.RemoveMemberRequest
+import com.bookifyapp.data.remote.dto.PublicBookDto
+import com.bookifyapp.data.remote.dto.PublicUserDto
 import retrofit2.http.DELETE
 import retrofit2.http.Query
 
@@ -218,6 +220,19 @@ interface BackendApi {
         @Path("id") userId: Int,
         @Body body: UpdateUserRequest
     ): MessageResponse
+
+    // ---------------------- Vizualizare profile/biblioteca user din grup ----------------------
+    @GET("users/{id}/public")
+    suspend fun getPublicUser(
+        @Path("id") userId: Int
+    ): PublicUserDto
+
+    @GET("users/{userId}/public-books")
+    suspend fun getPublicBooks(
+        @Path("userId") userId: Int,
+        @Query("status") status: String = "ALL"
+    ): List<PublicBookDto>
+
 
 
     // ---------------------- BOOKS ----------------------

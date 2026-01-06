@@ -38,4 +38,11 @@ sealed class Screen(val route: String) {
     object GroupInfo : Screen("group_info/{groupId}/{adminId}") {
         fun createRoute(groupId: Int, adminId: Int) = "group_info/$groupId/$adminId"
     }
+
+    // Vizualizare profil membru
+    object PublicProfile {
+        const val route = "public_profile/{userId}"
+        fun createRoute(userId: Int) = "public_profile/$userId"
+    }
+
 }

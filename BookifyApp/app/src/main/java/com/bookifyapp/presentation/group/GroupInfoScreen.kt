@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookifyapp.data.remote.dto.GroupMemberDto
+import androidx.compose.foundation.clickable
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,6 +27,7 @@ fun GroupInfoScreen(
     adminId: Int, // Primim Admin ID ca sa stim ce drepturi avem
     onBack: () -> Unit,
     onLeftGroup: () -> Unit,
+    onMemberClick: (Int) -> Unit,
     viewModel: ChatViewModel = hiltViewModel()
 ) {
     val members by viewModel.groupMembers.collectAsState()
@@ -67,6 +70,12 @@ fun GroupInfoScreen(
                         isAdminView = (currentUserId == adminId),
                         // Nu poti sa te stergi pe tine insuti
                         isSelf = (member.userId == currentUserId),
+                        onClick = {
+                            // ✅ dacă nu ești tu, mergi pe profilul lui
+                            if (member.userId != currentUserId) {
+                                onMemberClick(member.userId)
+                            }
+                        },
                         onKick = {
                             viewModel.removeMember(groupId, member.userId)
                         }
@@ -122,10 +131,13 @@ fun MemberItem(
     member: GroupMemberDto,
     isAdminView: Boolean,
     isSelf: Boolean,
+    onClick: () -> Unit,
     onKick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .clickable(enabled = !isSelf) { onClick() },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(

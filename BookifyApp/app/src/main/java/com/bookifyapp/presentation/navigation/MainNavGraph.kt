@@ -26,6 +26,7 @@ import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
+import com.bookifyapp.presentation.public_profile.PublicProfileScreen
 
 @Composable
 fun MainNavGraph(
@@ -122,6 +123,9 @@ fun MainNavGraph(
                 groupId = groupId,
                 adminId = adminId,
                 onBack = { bottomNavController.popBackStack() },
+                onMemberClick = { userId ->
+                    bottomNavController.navigate(Screen.PublicProfile.createRoute(userId))
+                },
                 onLeftGroup = {
                     //bottomNavController.popBackStack(BottomBarItem.Groups.route, inclusive = false)
                     //bottomNavController.popBackStack()
@@ -200,6 +204,19 @@ fun MainNavGraph(
             )
         }
 
+        composable(
+            route = Screen.PublicProfile.route,
+            arguments = listOf(navArgument("userId") { type = NavType.IntType })
+        ) { entry ->
+            val userId = entry.arguments?.getInt("userId") ?: return@composable
+            val currentUserId = profileViewModel.sqlUserId ?: return@composable
+
+            PublicProfileScreen(
+                userId = userId,
+                currentUserId = currentUserId,
+                onBack = { bottomNavController.popBackStack() }
+            )
+        }
 
     }
 }
