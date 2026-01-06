@@ -18,4 +18,24 @@ sealed class Screen(val route: String) {
     }
 
     //object ForgotPasswordScreen: Screen("forgot_password_screen")
+//    object Chat : Screen("chat_screen/{groupId}") {
+//        fun createRoute(groupId: Int) = "chat_screen/$groupId"
+//    }
+
+    object SearchGroups : Screen("search_groups_screen")
+
+    object GroupRequests : Screen("group_requests/{groupId}") {
+        fun createRoute(groupId: Int) = "group_requests/$groupId"
+    }
+
+
+    // Chat primeste acum si adminId
+    object Chat : Screen("chat_screen/{groupId}/{adminId}") {
+        fun createRoute(groupId: Int, adminId: Int) = "chat_screen/$groupId/$adminId"
+    }
+
+    // GroupInfo la fel
+    object GroupInfo : Screen("group_info/{groupId}/{adminId}") {
+        fun createRoute(groupId: Int, adminId: Int) = "group_info/$groupId/$adminId"
+    }
 }

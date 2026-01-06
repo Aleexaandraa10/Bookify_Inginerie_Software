@@ -48,6 +48,7 @@ fun BottomNavBar(navController: NavHostController) {
     val screens = listOf(
         BottomBarItem.Home,
         BottomBarItem.Profile,
+        BottomBarItem.Groups,
         BottomBarItem.Settings,
     )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
