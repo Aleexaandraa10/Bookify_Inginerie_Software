@@ -396,6 +396,48 @@ app.get("/userbooks/:userId", async (req, res) => {
 });
 
 
+//GROUPS:
+import { createGroup, getUserGroups, sendMessage, getMessages,
+    searchGroups, joinGroup, getGroupRequests, handleRequest,
+    getGroupMembers, leaveGroup, removeMember, deleteGroup
+ } from "./groupController.js";
+
+// 1. Creeaza grup
+app.post("/groups/create", createGroup);    
+// 2. Vezi grupurile mele
+app.get("/groups/user/:userId", getUserGroups);
+// 3. Trimite mesaj
+app.post("/groups/message/send", sendMessage);
+// 4. Vezi mesajele dintr-un grup
+app.get("/groups/:groupId/messages", getMessages);
+// 5.
+// Cautare grupuri (GET cu query params)
+app.get("/groups/search", searchGroups);
+//6.
+// Trimite cerere (POST)
+app.post("/groups/join", joinGroup);
+//7.
+// Admin: Vezi cereri (GET)
+app.get("/groups/:groupId/requests", getGroupRequests);
+//8.
+// Admin: Aproba/Respinge (POST)
+app.post("/groups/requests/handle", handleRequest);
+//9.
+// Vezi membri grup (GET)
+app.get("/groups/:groupId/members", getGroupMembers);
+//10.
+// Iesi din grup (Leave)
+app.post("/groups/leave", leaveGroup);
+//11.
+// Elimina membru (Kick)
+app.post("/groups/remove", removeMember);
+//12.
+// Sterge grup (Delete)
+app.delete("/groups/:groupId", deleteGroup);
+
+
+
+
 // const PORT = 3000;
 // app.listen(PORT, () => {
 //     console.log(`Bookify backend running on http://localhost:${PORT}`);

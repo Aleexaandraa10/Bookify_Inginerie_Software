@@ -17,6 +17,8 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.data.repository.ChatRepositoryImpl
+import com.bookifyapp.domain.repository.ChatRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Module
@@ -78,6 +80,14 @@ object AppModule {
         @ApplicationContext context: Context
     ): UserPreferences {
         return UserPreferences(context)
+    }
+
+    // In interiorul object AppModule:
+
+    @Provides
+    @Singleton
+    fun provideChatRepository(api: BackendApi): ChatRepository {
+        return ChatRepositoryImpl(api)
     }
 
 }

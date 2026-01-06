@@ -2,6 +2,7 @@ package com.bookifyapp.presentation.navigation.bottomBar
 
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -28,5 +29,11 @@ sealed class BottomBarItem(
         route = Screen.Settings.route,
         icon = Icons.Default.Settings,
         title = "Settings"
+    )
+
+    object Groups : BottomBarItem(
+        route = "groups",
+        icon = Icons.Default.Group,
+        title = "Groups"
     )
 }

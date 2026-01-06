@@ -1,0 +1,175 @@
+package com.bookifyapp.presentation.group
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.bookifyapp.data.local.UserPreferences // Asigura-te ca ai acest import
+import com.bookifyapp.data.remote.dto.GroupMemberDto
+import com.bookifyapp.data.remote.dto.GroupRequestDto
+import com.bookifyapp.data.remote.dto.GroupSearchDto
+import com.bookifyapp.domain.model.Group
+import com.bookifyapp.domain.model.Message
+import com.bookifyapp.domain.repository.ChatRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ChatViewModel @Inject constructor(
+    private val repository: ChatRepository,
+    private val userPrefs: UserPreferences
+) : ViewModel() {
+
+    // Tinem minte ID-ul userului curent aici
+    var currentUserId by mutableStateOf<Int?>(null)
+        private set
+
+    private val _myGroups = MutableStateFlow<List<Group>>(emptyList())
+    val myGroups = _myGroups.asStateFlow()
+
+    private val _messages = MutableStateFlow<List<Message>>(emptyList())
+    val messages = _messages.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            try {
+                // Asteptam sa citim ID-ul din DataStore
+                val id = userPrefs.sqlUserIdFlow.first()
+                currentUserId = id
+
+                if (id != null) {
+                    loadUserGroups(id)
+                }
+            } catch (e: Exception) {
+                Log.e("ChatViewModel", "Error loading user ID", e)
+            }
+        }
+    }
+
+    // Aceasta functie e privata sau apelata intern, nu mai trebuie apelata din UI neaparat
+    fun loadUserGroups(userId: Int) {
+        viewModelScope.launch {
+            val groups = repository.getUserGroups(userId)
+            _myGroups.value = groups
+        }
+    }
+
+    fun createGroup(name: String, topic: String) {
+        val userId = currentUserId ?: return
+
+        viewModelScope.launch {
+            val success = repository.createGroup(name, topic, userId)
+            if (success) {
+                loadUserGroups(userId) // Refresh
+            }
+        }
+    }
+
+    fun loadMessages(groupId: Int) {
+        viewModelScope.launch {
+            val msgs = repository.getMessages(groupId)
+            _messages.value = msgs
+        }
+    }
+
+    fun sendMessage(groupId: Int, content: String) {
+        val userId = currentUserId ?: return
+        if (content.isBlank()) return
+
+        viewModelScope.launch {
+            val success = repository.sendMessage(groupId, userId, content)
+            if (success) {
+                loadMessages(groupId)
+            }
+        }
+    }
+
+
+    // --- SEARCH ---
+    fun searchGroups(query: String, onResult: (List<GroupSearchDto>) -> Unit) {
+        val userId = currentUserId ?: return
+        viewModelScope.launch {
+            val results = repository.searchGroups(query, userId)
+            onResult(results)
+        }
+    }
+
+    fun joinGroup(groupId: Int) {
+        val userId = currentUserId ?: return
+        viewModelScope.launch {
+            repository.joinGroup(groupId, userId)
+        }
+    }
+
+    // --- ADMIN ---
+    private val _pendingRequests = MutableStateFlow<List<GroupRequestDto>>(emptyList())
+    val pendingRequests = _pendingRequests.asStateFlow()
+
+    fun loadGroupRequests(groupId: Int) {
+        viewModelScope.launch {
+            val reqs = repository.getGroupRequests(groupId)
+            _pendingRequests.value = reqs
+        }
+    }
+
+    fun handleRequest(requestId: Int, isApproved: Boolean, groupId: Int, requesterId: Int) {
+        viewModelScope.launch {
+            val status = if (isApproved) "Approved" else "Rejected"
+            val success = repository.handleRequest(requestId, status, groupId, requesterId)
+            if (success) {
+                loadGroupRequests(groupId) // Refresh lista
+            }
+        }
+    }
+
+
+    private val _groupMembers = MutableStateFlow<List<GroupMemberDto>>(emptyList())
+    val groupMembers = _groupMembers.asStateFlow()
+
+    fun loadGroupMembers(groupId: Int) {
+        viewModelScope.launch {
+            val members = repository.getGroupMembers(groupId)
+            _groupMembers.value = members
+        }
+    }
+
+    fun leaveGroup(groupId: Int, onSuccess: () -> Unit) {
+        val userId = currentUserId ?: return
+        viewModelScope.launch {
+            val success = repository.leaveGroup(groupId, userId)
+            if (success) {
+                loadUserGroups(userId)
+                onSuccess()
+            }
+        }
+    }
+
+    fun removeMember(groupId: Int, userIdToRemove: Int) {
+        viewModelScope.launch {
+            val success = repository.removeMember(groupId, userIdToRemove)
+            if (success) {
+                loadGroupMembers(groupId) // Refresh lista dupa stergere
+            }
+        }
+    }
+
+
+    fun deleteGroup(groupId: Int, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            val success = repository.deleteGroup(groupId)
+            if (success) onSuccess()
+        }
+    }
+
+    fun refreshGroups() {
+        val userId = currentUserId ?: return
+        // Reapelam functia care trage datele de pe server
+        loadUserGroups(userId)
+    }
+}

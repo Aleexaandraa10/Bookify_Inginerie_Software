@@ -1,0 +1,166 @@
+package com.bookifyapp.presentation.group
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.bookifyapp.data.remote.dto.GroupMemberDto
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GroupInfoScreen(
+    groupId: Int,
+    adminId: Int, // Primim Admin ID ca sa stim ce drepturi avem
+    onBack: () -> Unit,
+    onLeftGroup: () -> Unit,
+    viewModel: ChatViewModel = hiltViewModel()
+) {
+    val members by viewModel.groupMembers.collectAsState()
+    val currentUserId = viewModel.currentUserId
+
+    LaunchedEffect(groupId) {
+        viewModel.loadGroupMembers(groupId)
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Group Info") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
+            Text(
+                text = "Members (${members.size})",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            // Lista Membri
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(members) { member ->
+                    MemberItem(
+                        member = member,
+                        // Adminul vede butoanele de stergere
+                        isAdminView = (currentUserId == adminId),
+                        // Nu poti sa te stergi pe tine insuti
+                        isSelf = (member.userId == currentUserId),
+                        onKick = {
+                            viewModel.removeMember(groupId, member.userId)
+                        }
+                    )
+                }
+            }
+
+            // --- BUTON LEAVE GROUP ---
+            // Afisam butonul DOAR daca userul curent NU este admin
+            if (currentUserId != null && currentUserId != adminId) {
+                Button(
+                    onClick = {
+                        viewModel.leaveGroup(groupId) {
+                            onLeftGroup()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Icon(Icons.Default.ExitToApp, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Leave Group")
+                }
+            } else {
+                // Mesaj pentru admin
+                Text(
+                    text = "You are the admin. You can't leave the group, but can delete it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally)
+                )
+
+                Button(
+                    onClick = {
+                        viewModel.deleteGroup(groupId) { onLeftGroup() }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp)
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Delete Group (Admin)")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MemberItem(
+    member: GroupMemberDto,
+    isAdminView: Boolean,
+    isSelf: Boolean,
+    onKick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                // 1. USERNAME (Daca exista, il afisam cu @, altfel fallback)
+                val displayName = if (!member.username.isNullOrEmpty()) "@${member.username}" else "NoUsername"
+                Text(
+                    text = displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                // 2. EMAIL (Afisat dedesubt, gri)
+                Text(
+                    text = member.email,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
+
+                if (isSelf) {
+                    Text("(You)", style = MaterialTheme.typography.labelSmall, color = Color.Black)
+                }
+            }
+
+            // Buton Kick (Doar pentru Admin, nu pe sine)
+            if (isAdminView && !isSelf) {
+                IconButton(onClick = onKick) {
+                    Icon(Icons.Default.Delete, contentDescription = "Kick Member", tint = Color.Red)
+                }
+            }
+        }
+    }
+}

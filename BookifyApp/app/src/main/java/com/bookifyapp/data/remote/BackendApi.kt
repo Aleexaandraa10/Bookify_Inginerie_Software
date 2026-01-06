@@ -8,6 +8,17 @@ import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import com.bookifyapp.data.remote.dto.GroupDto
+import com.bookifyapp.data.remote.dto.GroupMemberDto
+import com.bookifyapp.data.remote.dto.GroupRequestDto
+import com.bookifyapp.data.remote.dto.GroupSearchDto
+import com.bookifyapp.data.remote.dto.HandleRequestDto
+import com.bookifyapp.data.remote.dto.JoinGroupRequest
+import com.bookifyapp.data.remote.dto.LeaveGroupRequest
+import com.bookifyapp.data.remote.dto.MessageDto
+import com.bookifyapp.data.remote.dto.RemoveMemberRequest
+import retrofit2.http.DELETE
+import retrofit2.http.Query
 
 data class InitUserRequest(
     val email: String,
@@ -171,6 +182,22 @@ data class UserBookItem(
     val coverUrl: String?
 )
 
+data class CreateGroupRequest(
+    val groupName: String,
+    val topic: String,
+    val adminUserId: Int
+)
+
+data class SendMessageRequest(
+    val groupId: Int,
+    val userId: Int,
+    val content: String
+)
+
+data class CreateGroupResponse(
+    val message: String,
+    val groupId: Int
+)
 
 
 interface BackendApi {
@@ -239,4 +266,66 @@ interface BackendApi {
         @Path("userId") userId: Int
     ): List<UserBookItem>
 
+    //Groups
+
+    // 1. Creeaza un grup nou
+    // Node.js: app.post("/groups/create", ...)
+    @POST("groups/create")
+    suspend fun createGroup(
+        @Body body: CreateGroupRequest
+    ): CreateGroupResponse
+
+    // 2. Ia grupurile utilizatorului
+    // Node.js: app.get("/groups/user/:userId", ...)
+    @GET("groups/user/{userId}")
+    suspend fun getUserGroups(
+        @Path("userId") userId: Int
+    ): List<GroupDto>
+
+    // 3. Trimite un mesaj
+    // Node.js: app.post("/groups/message/send", ...)
+    @POST("groups/message/send")
+    suspend fun sendMessage(
+        @Body body: SendMessageRequest
+    ): MessageResponse
+
+    // 4. Ia mesajele dintr-un grup
+    // Node.js: app.get("/groups/:groupId/messages", ...)
+    @GET("groups/{groupId}/messages")
+    suspend fun getMessages(
+        @Path("groupId") groupId: Int
+    ): List<MessageDto>
+
+    // --- SEARCH & JOIN ---
+
+    @GET("groups/search")
+    suspend fun searchGroups(
+        @Query("query") query: String,
+        @Query("userId") userId: Int
+    ): List<GroupSearchDto>
+
+    @POST("groups/join")
+    suspend fun joinGroup(@Body body: JoinGroupRequest): MessageResponse
+
+    // --- ADMIN ACTIONS ---
+
+    @GET("groups/{groupId}/requests")
+    suspend fun getGroupRequests(@Path("groupId") groupId: Int): List<GroupRequestDto>
+
+    @POST("groups/requests/handle")
+    suspend fun handleRequest(@Body body: HandleRequestDto): MessageResponse
+
+
+    @GET("groups/{groupId}/members")
+    suspend fun getGroupMembers(@Path("groupId") groupId: Int): List<GroupMemberDto>
+
+    @POST("groups/leave")
+    suspend fun leaveGroup(@Body body: LeaveGroupRequest): MessageResponse
+
+    @POST("groups/remove")
+    suspend fun removeMember(@Body body: RemoveMemberRequest): MessageResponse
+
+
+    @DELETE("groups/{groupId}")
+    suspend fun deleteGroup(@Path("groupId") groupId: Int): MessageResponse
 }
