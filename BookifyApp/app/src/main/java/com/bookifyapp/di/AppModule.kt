@@ -27,7 +27,7 @@ object AppModule {
 
     private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
 //    private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
-    private const val BACKEND_BASE_URL = "https://bookify-backend-andra.onrender.com/"//server-ul e pe render
+    private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
 
     @Provides
     @Singleton
