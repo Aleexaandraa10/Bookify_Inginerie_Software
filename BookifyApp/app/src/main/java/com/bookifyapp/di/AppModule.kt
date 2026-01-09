@@ -1,8 +1,8 @@
 package com.bookifyapp.di
 
 import android.content.Context
-import com.bookifyapp.data.auth.AuthRepositoryImpl
-import com.bookifyapp.domain.auth.AuthRepository
+import com.bookifyapp.data.repository.AuthRepositoryImpl
+import com.bookifyapp.domain.repository.AuthRepository
 import com.bookifyapp.data.remote.OpenLibraryApi
 import com.bookifyapp.data.repository.OpenLibraryRepositoryImpl
 import com.bookifyapp.domain.repository.OpenLibraryRepository

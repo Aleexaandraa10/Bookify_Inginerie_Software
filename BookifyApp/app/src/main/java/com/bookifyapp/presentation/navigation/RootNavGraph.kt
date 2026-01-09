@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.bookifyapp.presentation.main.MainScreen
+import com.bookifyapp.presentation.MainScreen
 
 @Composable
 fun RootNavGraph(

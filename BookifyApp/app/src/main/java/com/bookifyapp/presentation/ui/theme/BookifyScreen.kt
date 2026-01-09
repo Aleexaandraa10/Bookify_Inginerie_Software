@@ -34,7 +34,6 @@ fun BookifyScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-            //.padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         content(components)
@@ -43,7 +42,6 @@ fun BookifyScreen(
 
 
 class BookifyComponents {
-
     @Composable
     fun TextField(
         value: String,

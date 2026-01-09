@@ -9,25 +9,25 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.bookifyapp.presentation.Screen
-import com.bookifyapp.presentation.main.HomeScreen
-import com.bookifyapp.presentation.main.SettingsScreen
-import com.bookifyapp.presentation.main.profile.ProfileScreen
-import com.bookifyapp.presentation.main.profile.ProfileViewModel
-import com.bookifyapp.presentation.main.profile.addBook.BookAddingViewModel
-import com.bookifyapp.presentation.main.profile.addBook.BookSearchScreen
-import com.bookifyapp.presentation.main.profile.detailsBook.BookDetailsScreen
-import com.bookifyapp.presentation.main.profile.edit.EditProfileScreen
+import com.bookifyapp.presentation.home.HomeScreen
+import com.bookifyapp.presentation.SettingsScreen
+import com.bookifyapp.presentation.profile.ProfileScreen
+import com.bookifyapp.presentation.profile.ProfileViewModel
+import com.bookifyapp.presentation.profile.addBook.BookAddingViewModel
+import com.bookifyapp.presentation.profile.addBook.BookSearchScreen
+import com.bookifyapp.presentation.profile.detailsBook.BookDetailsScreen
+import com.bookifyapp.presentation.profile.edit.EditProfileScreen
 import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
-import com.bookifyapp.presentation.main.profile.removeBook.BookRemovingScreen
-import com.bookifyapp.presentation.main.profile.removeBook.BookRemovingViewModel
+import com.bookifyapp.presentation.profile.removeBook.BookRemovingScreen
+import com.bookifyapp.presentation.profile.removeBook.BookRemovingViewModel
 import com.bookifyapp.presentation.group.GroupsScreen
 import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
-import com.bookifyapp.presentation.main.profile.summary.BookSummaryScreen
-import com.bookifyapp.presentation.public_profile.PublicProfileScreen
+import com.bookifyapp.presentation.profile.summary.BookSummaryScreen
+import com.bookifyapp.presentation.profile.public_profile.PublicProfileScreen
 
 @Composable
 fun MainNavGraph(

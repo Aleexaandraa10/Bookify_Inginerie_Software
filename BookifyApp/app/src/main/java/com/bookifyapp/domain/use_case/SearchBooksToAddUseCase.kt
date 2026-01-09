@@ -3,7 +3,7 @@ package com.bookifyapp.domain.use_case
 import com.bookifyapp.common.Resource
 import com.bookifyapp.domain.model.Book
 import com.bookifyapp.domain.repository.OpenLibraryRepository
-import com.bookifyapp.data.remote.dto.toBook
+import com.bookifyapp.data.remote.dto.userbooks.toBook
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import retrofit2.HttpException

@@ -14,21 +14,27 @@ export const generateBookSummary = async (req, res) => {
     const model = genAI.getGenerativeModel({ model: modelId });
 
     const prompt = `
-Summarize the book content below so the user can recall it quickly.
+        Summarize the book content below so the user can recall it quickly.
 
-Rules:
-- 3-4 bullet points max
-- 1 short paragraph at the end: "Key takeaway:"
-- Avoid spoilers if possible.
-- If content is too short, summarize what is available.
+        Output format (IMPORTANT):
+        - Write 3–4 bullet points, each starting with "* ".
+        - Then add exactly one final line:
+        Ideal for readers who: <one short generic sentence>
 
-Book:
-Title: ${title}
-Author: ${author || "Unknown"}
+        Rules:
+        - Keep bullet points concise (1 sentence each).
+        - Avoid spoilers and plot-specific details (no character names, no unique events, no locations).
+        - The final "Ideal for readers who:" must be GENRE/VIBE only (e.g., fantasy, romance, mystery, humor, adventure, found family, high-stakes, magic).
+        - Do NOT mention specific characters, organizations, or book-specific nouns in the final line.
+        - If content is too short, summarize what is available.
 
-Content:
-${text}
-`.trim();
+        Book:
+        Title: ${title}
+        Author: ${author || "Unknown"}
+
+        Content:
+        ${text}
+        `.trim();
 
     const result = await model.generateContent(prompt);
     const summary = result.response.text()?.trim() || "";

@@ -8,6 +8,7 @@ import { createGroup, getUserGroups, sendMessage, getMessages,
     getGroupMembers, leaveGroup, removeMember, deleteGroup
  } from "./groupController.js";
 import { generateBookSummary } from "./aiController.js";
+import { getWeeklyRecommendations } from "./recommendationController.js";
 
 
 const app = express();
@@ -464,7 +465,7 @@ app.get("/users/:userId/public-books", async (req, res) => {
 //                                  ENDPOINTURI GROUPS
 // =================================================================================================
 // 1. Creeaza grup
-app.post("/groups/create", createGroup);    
+app.post("/groups/create", createGroup);
 // 2. Vezi grupurile mele
 app.get("/groups/user/:userId", getUserGroups);
 // 3. Trimite mesaj
@@ -500,6 +501,12 @@ app.delete("/groups/:groupId", deleteGroup);
 //                                  ENDPOINTURI AI
 // =================================================================================================
 app.post("/ai/summary", generateBookSummary);
+
+
+// =================================================================================================
+//                                  ENDPOINTURI RECOMMANDATIONS
+// =================================================================================================
+app.get("/recommendations/weekly", verifyToken, getWeeklyRecommendations);
 
 
 const PORT = process.env.PORT || 3000;
