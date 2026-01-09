@@ -50,7 +50,7 @@ fun PublicProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("User profile") },
+                title = { Text("User profile", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -88,7 +88,7 @@ fun PublicProfileScreen(
                     val username = viewModel.user?.username?.takeIf { it.isNotBlank() } ?: "Unknown"
                     Text(
                         text = "@$username",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -97,7 +97,7 @@ fun PublicProfileScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = email,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = Color.Gray
                         )
                     }
@@ -105,12 +105,12 @@ fun PublicProfileScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     val bio = viewModel.user?.bio?.takeIf { it.isNotBlank() } ?: "No bio"
-                    Text(text = bio, style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    Text(text = bio, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
 
                     Spacer(modifier = Modifier.height(6.dp))
 
                     val country = viewModel.user?.country?.takeIf { it.isNotBlank() } ?: "Unknown country"
-                    Text(text = "🌍 $country", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = "${country}", style = MaterialTheme.typography.bodySmall)
                 }
             }
 
@@ -123,13 +123,19 @@ fun PublicProfileScreen(
             ) {
                 Text(
                     text = "Public library",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
 
                 Box {
-                    OutlinedButton(onClick = { viewModel.toggleDropdown() }) {
-                        Text(viewModel.selectedFilter)
+                    OutlinedButton(
+                        onClick = { viewModel.toggleDropdown() },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            viewModel.selectedFilter,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
 
                     DropdownMenu(
@@ -138,7 +144,7 @@ fun PublicProfileScreen(
                     ) {
                         statuses.forEach { status ->
                             DropdownMenuItem(
-                                text = { Text(status) },
+                                text = { Text(status, style = MaterialTheme.typography.bodySmall) },
                                 onClick = { viewModel.updateFilter(userId, status) }
                             )
                         }
@@ -153,7 +159,7 @@ fun PublicProfileScreen(
                 Text(
                     text = "This user hasn't shared any books yet.",
                     color = Color.Gray,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -214,20 +220,24 @@ private fun PublicBookItem(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = book.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
 
             book.author?.takeIf { it.isNotBlank() }?.let {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = it, color = Color.Gray)
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
             }
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = book.status,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary
             )
         }

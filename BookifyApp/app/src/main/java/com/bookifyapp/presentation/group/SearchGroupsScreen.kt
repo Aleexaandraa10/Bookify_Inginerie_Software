@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,12 +43,17 @@ fun SearchGroupsScreen(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = { Text("Search new groups...") },
-                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 8.dp)
+                            .defaultMinSize(minHeight = 52.dp),
                         singleLine = true,
                         trailingIcon = {
                             IconButton(onClick = { performSearch() }) {
                                 Icon(Icons.Default.Search, contentDescription = "Search")
                             }
+
                         }
                     )
                 },
@@ -90,12 +96,12 @@ fun SearchGroupItem(group: GroupSearchDto, onJoin: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = group.groupName, style = MaterialTheme.typography.titleMedium)
+                Text(text = group.groupName, style = MaterialTheme.typography.titleSmall)
                 Text(text = group.topic ?: "", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
             }
 
             if (group.requestStatus == "Pending") {
-                Text("Pending", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                Text("Pending", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
             } else {
                 Button(onClick = onJoin) {
                     Text("Join")

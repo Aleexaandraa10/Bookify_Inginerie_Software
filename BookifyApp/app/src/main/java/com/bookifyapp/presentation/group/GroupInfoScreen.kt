@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import androidx.compose.foundation.clickable
+import com.bookifyapp.presentation.ui.theme.BlackCherry
+import com.bookifyapp.presentation.ui.theme.PowderBlush
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,7 +58,7 @@ fun GroupInfoScreen(
         ) {
             Text(
                 text = "Members (${members.size})",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(16.dp),
                 color = MaterialTheme.colorScheme.primary
             )
@@ -71,7 +73,7 @@ fun GroupInfoScreen(
                         // Nu poti sa te stergi pe tine insuti
                         isSelf = (member.userId == currentUserId),
                         onClick = {
-                            // ✅ dacă nu ești tu, mergi pe profilul lui
+                            // dacă nu ești tu, mergi pe profilul lui
                             if (member.userId != currentUserId) {
                                 onMemberClick(member.userId)
                             }
@@ -114,12 +116,15 @@ fun GroupInfoScreen(
                     onClick = {
                         viewModel.deleteGroup(groupId) { onLeftGroup() }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = PowderBlush,
+                        contentColor = BlackCherry
+                    ),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Delete Group (Admin)")
+                    Text("Delete Group")
                 }
             }
         }
@@ -150,7 +155,7 @@ fun MemberItem(
                 val displayName = if (!member.username.isNullOrEmpty()) "@${member.username}" else "NoUsername"
                 Text(
                     text = displayName,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -158,7 +163,7 @@ fun MemberItem(
                 // 2. EMAIL (Afisat dedesubt, gri)
                 Text(
                     text = member.email,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
 
@@ -170,7 +175,7 @@ fun MemberItem(
             // Buton Kick (Doar pentru Admin, nu pe sine)
             if (isAdminView && !isSelf) {
                 IconButton(onClick = onKick) {
-                    Icon(Icons.Default.Delete, contentDescription = "Kick Member", tint = Color.Red)
+                    Icon(Icons.Default.Delete, contentDescription = "Kick Member", tint = Color.Black)
                 }
             }
         }

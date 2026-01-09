@@ -3,6 +3,7 @@ package com.bookifyapp.presentation.group
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,7 +36,7 @@ fun ChatScreen(
     val messages by viewModel.messages.collectAsState()
     val currentUserId = viewModel.currentUserId
     var textMessage by remember { mutableStateOf("") }
-
+    val listState = rememberLazyListState()
     // Refresh automat la 3 secunde
     LaunchedEffect(groupId) {
         while(true) {
@@ -44,10 +45,18 @@ fun ChatScreen(
         }
     }
 
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            // reverseLayout=true => item 0 e "bottom"
+            listState.animateScrollToItem(0)
+        }
+    }
+
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text("Chat") },
+                title = { Text("Chat", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = { onBack() }) {
                         Icon(
@@ -71,14 +80,30 @@ fun ChatScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .imePadding()
+                    .navigationBarsPadding()
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+//                OutlinedTextField(
+//                    value = textMessage,
+//                    onValueChange = { textMessage = it },
+//                    modifier = Modifier.weight(1f),
+//                    placeholder = { Text("Write a message...") },
+//                    shape = RoundedCornerShape(24.dp)
+//                )
                 OutlinedTextField(
                     value = textMessage,
                     onValueChange = { textMessage = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Write a message...") },
+                    placeholder = {
+                        Text(
+                            "Write a message...",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    singleLine = true,
                     shape = RoundedCornerShape(24.dp)
                 )
 
@@ -149,13 +174,12 @@ fun MessageBubble(message: Message, isMyMessage: Boolean) {
                 // Continutul Mesajului
                 Text(
                     text = message.content,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = if (isMyMessage) Color.White else Color.Black
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // 👇 DATA SI ORA (Formatata)
                 Text(
                     text = formatMessageTime(message.timestamp),
                     style = MaterialTheme.typography.labelSmall,

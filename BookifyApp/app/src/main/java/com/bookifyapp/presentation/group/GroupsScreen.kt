@@ -34,7 +34,7 @@ fun GroupsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("My Groups") },
+                title = { Text("My Groups", style = MaterialTheme.typography.titleMedium) },
                 actions = {
                     // Buton 1: Cautare
                     IconButton(onClick = { onSearchClick() }) {
@@ -116,12 +116,12 @@ fun GroupItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = group.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(text = group.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "Topic: ${group.topic}", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                Text(text = "Topic: ${group.topic}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
             }
 
-            // 👇 LOGICA DE ADMIN: Apare clopotelul doar daca esti Admin
+            // LOGICA DE ADMIN: Apare clopotelul doar daca esti Admin
             if (group.adminId == currentUserId) {
                 IconButton(onClick = { onAdminClick() }) {
                     Icon(
