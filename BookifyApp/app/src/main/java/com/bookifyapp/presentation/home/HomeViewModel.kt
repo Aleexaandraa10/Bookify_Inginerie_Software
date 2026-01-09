@@ -7,22 +7,34 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
+import com.bookifyapp.domain.usecase.GetWeeklyRecommendationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val backendApi: BackendApi,
-    private val userPrefs: UserPreferences
+    private val userPrefs: UserPreferences,
+    private val getWeeklyRecommendationsUseCase: GetWeeklyRecommendationsUseCase
 ) : ViewModel() {
 
-    var userPhotoUrl by mutableStateOf<String?>(null)
+    var state by mutableStateOf(HomeState())
         private set
 
+    private val snackbarChannel = Channel<String>(Channel.BUFFERED)
+    val snackbarEvents = snackbarChannel.receiveAsFlow()
+
     init {
+        refreshAll()
+    }
+
+    fun refreshAll() {
         refreshUser()
+        refreshRecommendations()
     }
 
     fun refreshUser() {
@@ -31,11 +43,47 @@ class HomeViewModel @Inject constructor(
                 val userId = userPrefs.sqlUserIdFlow.first()
                 if (userId != null) {
                     val userResponse = backendApi.getUser(userId)
-                    userPhotoUrl = userResponse.photoUrl
+                    state = state.copy(userPhotoUrl = userResponse.photoUrl)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
+                val msg = when (e) {
+                    is retrofit2.HttpException -> "HTTP ${e.code()} ${e.message()}"
+                    else -> e.message ?: "Unknown error"
+                }
+                state = state.copy(recsLoading = false, recsError = msg)
+            }
+
+        }
+    }
+
+    fun refreshRecommendations(groupId: Int? = null, limit: Int = 5) {
+        viewModelScope.launch {
+            state = state.copy(recsLoading = true, recsError = null)
+
+            try {
+                val items = getWeeklyRecommendationsUseCase(groupId = groupId, limit = limit)
+                state = state.copy(
+                    recsLoading = false,
+                    weeklyRecommendations = items
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                state = state.copy(
+                    recsLoading = false,
+                    recsError = "Failed to load recommendations"
+                )
             }
         }
+    }
+    fun onRecommendationAdded(addedBookId: Int) {
+        state = state.copy(
+            weeklyRecommendations = state.weeklyRecommendations.filterNot { it.bookId == addedBookId }
+        )
+        snackbarChannel.trySend("Book added successfully")
+    }
+
+    fun onRecommendationAddFailed(message: String = "Failed to add the book") {
+        snackbarChannel.trySend(message)
     }
 }

@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.bookifyapp.presentation.ui.theme.BookifyAppTheme
-import com.bookifyapp.presentation.navigation.RootNavGraph
+import com.bookifyapp.navigation.RootNavGraph
 import dagger.hilt.android.AndroidEntryPoint
 
 

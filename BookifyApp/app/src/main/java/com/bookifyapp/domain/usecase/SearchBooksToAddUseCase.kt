@@ -1,4 +1,4 @@
-package com.bookifyapp.domain.use_case
+package com.bookifyapp.domain.usecase
 
 import com.bookifyapp.common.Resource
 import com.bookifyapp.domain.model.Book

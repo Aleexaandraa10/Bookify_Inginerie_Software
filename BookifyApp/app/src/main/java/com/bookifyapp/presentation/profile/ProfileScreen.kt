@@ -6,8 +6,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Subject
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Subject
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +20,6 @@ import com.bookifyapp.presentation.profile.edit.components.BookifyDropdown
 import com.bookifyapp.presentation.profile.edit.components.ProfileInfoCard
 import com.bookifyapp.presentation.ui.theme.BlackCherry
 import com.bookifyapp.presentation.ui.theme.BookifyScreen
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,11 +96,6 @@ fun ProfileScreen(
                                     )
                                 }
                         ) {
-//                            Text(book.title ?: "Unknown", fontWeight = FontWeight.Medium)
-//                            Text(
-//                                book.author ?: "Unknown author",
-//                                style = MaterialTheme.typography.bodySmall
-//                            )
                             Text(
                                 text = book.title ?: "Unknown",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -114,33 +108,6 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-//                        TextButton(
-//                            onClick = {
-//                                navController.navigate(Screen.BookSummary.createRoute(book.bookId))
-//                            },
-//                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-//                        ) {
-//                            Text("Summary")
-//                        }
-//                        Surface(
-//                            shape = RoundedCornerShape(16.dp),
-//                            color = MaterialTheme.colorScheme.primary,
-//                            modifier = Modifier
-//                                .padding(end = 8.dp)
-//                                .clickable {
-//                                    navController.navigate(
-//                                        Screen.BookSummary.createRoute(book.bookId)
-//                                    )
-//                                }
-//                        ) {
-//                            Text(
-//                                text = "Summary",
-//                                style = MaterialTheme.typography.labelSmall,
-//                                color = MaterialTheme.colorScheme.onPrimary,
-//                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-//                            )
-//                        }
                         IconButton(
                             onClick = {
                                 navController.navigate(
@@ -149,15 +116,12 @@ fun ProfileScreen(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Subject,
+                                imageVector = Icons.AutoMirrored.Outlined.Subject,
                                 contentDescription = "Summary",
                                 tint = BlackCherry,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
-
-
-
 
                         IconButton(
                             onClick = {

@@ -18,9 +18,13 @@ import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.repository.ChatRepositoryImpl
+import com.bookifyapp.data.repository.RecommendationRepositoryImpl
 import com.bookifyapp.data.repository.SummaryRepositoryImpl
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.repository.RecommendationRepository
 import com.bookifyapp.domain.repository.SummaryRepository
+import com.google.firebase.auth.FirebaseAuth
+import dagger.Binds
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Module
@@ -55,6 +59,21 @@ object AppModule {
     @Singleton
     fun provideSummaryRepository(api: BackendApi): SummaryRepository {
         return SummaryRepositoryImpl(api)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth {
+        return FirebaseAuth.getInstance()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRecommendationRepository(
+        api: BackendApi,
+        auth: FirebaseAuth
+    ): RecommendationRepository {
+        return RecommendationRepositoryImpl(api, auth)
     }
 
     @Provides

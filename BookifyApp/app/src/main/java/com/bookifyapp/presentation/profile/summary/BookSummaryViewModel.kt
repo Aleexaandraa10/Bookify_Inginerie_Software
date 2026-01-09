@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookifyapp.common.Resource
 import com.bookifyapp.data.remote.BackendApi
-import com.bookifyapp.domain.use_case.GenerateBookSummaryUseCase
+import com.bookifyapp.domain.usecase.GenerateBookSummaryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

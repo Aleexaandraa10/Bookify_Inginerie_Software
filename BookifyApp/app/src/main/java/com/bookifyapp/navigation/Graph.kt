@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.navigation
+package com.bookifyapp.navigation
 
 object Graph{
     const val AUTH = "auth_graph"

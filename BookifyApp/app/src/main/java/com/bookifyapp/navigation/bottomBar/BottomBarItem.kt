@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.navigation.bottomBar
+package com.bookifyapp.navigation.bottomBar
 
 
 import androidx.compose.material.icons.Icons

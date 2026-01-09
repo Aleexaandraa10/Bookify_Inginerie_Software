@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.navigation
+package com.bookifyapp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,7 +17,7 @@ import com.bookifyapp.presentation.profile.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.profile.addBook.BookSearchScreen
 import com.bookifyapp.presentation.profile.detailsBook.BookDetailsScreen
 import com.bookifyapp.presentation.profile.edit.EditProfileScreen
-import com.bookifyapp.presentation.navigation.bottomBar.BottomBarItem
+import com.bookifyapp.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
 import com.bookifyapp.presentation.profile.removeBook.BookRemovingScreen
 import com.bookifyapp.presentation.profile.removeBook.BookRemovingViewModel

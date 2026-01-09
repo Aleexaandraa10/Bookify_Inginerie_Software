@@ -51,11 +51,16 @@ data class BookDto(
     val title: String
 )
 
+
 fun BookDto.toBook(): Book {
+    val coverUrl = coverI?.let { "https://covers.openlibrary.org/b/id/$it-L.jpg" }
+
     return Book(
         key = key,
         title = title,
-        authorName = if (authorName.isNullOrEmpty()) listOf("Unknown author") else authorName
+        authorName = if (authorName.isNullOrEmpty()) listOf("Unknown author") else authorName,
+        coverUrl = coverUrl
     )
 }
+
 

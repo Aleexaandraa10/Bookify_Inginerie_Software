@@ -4,7 +4,7 @@ import sql from "mssql";
 export const getWeeklyRecommendations = async (req, res) => {
   try {
     const firebaseUid = req.firebaseUid; // setat de verifyToken
-    const limit = Math.min(parseInt(req.query.limit || "10", 10), 30);
+    const limit = Math.min(parseInt(req.query.limit || "5", 10), 30);
     const groupId = req.query.groupId ? parseInt(req.query.groupId, 10) : null;
 
     const pool = await getConnection();
@@ -12,7 +12,7 @@ export const getWeeklyRecommendations = async (req, res) => {
     // 1) FirebaseUid -> Users.Id
     const userResult = await pool.request()
       .input("firebaseUid", sql.NVarChar, firebaseUid)
-      .query(`SELECT Id FROM Users WHERE FirebaseUid = @firebaseUid`);
+      .query(`SELECT TOP 1 Id FROM Users WHERE FirebaseUid = @firebaseUid`);
 
     if (userResult.recordset.length === 0) {
       return res.status(404).json({ error: "User not found in SQL" });
@@ -45,8 +45,7 @@ export const getWeeklyRecommendations = async (req, res) => {
     }
 
     // 3) Membrii din grupurile target (fără user)
-    const membersReq = pool.request()
-      .input("userId", sql.Int, userId);
+    const membersReq = pool.request().input("userId", sql.Int, userId);
 
     targetGroupIds.forEach((gid, idx) => {
       membersReq.input(`g${idx}`, sql.Int, gid);
@@ -72,9 +71,9 @@ export const getWeeklyRecommendations = async (req, res) => {
     }
 
     // 4) Recomandări:
-    //    - cărți populare la membri (din UserBooks)
-    //    - exclude cărțile pe care userul le are deja
-    //    - score = memberCount + recentBoost (recent = în ultimele 30 zile)
+    //    - cărți populare la membri
+    //    - EXCLUDE cărțile pe care userul le are deja (după OpenLibraryId, nu BookId!)
+    //    - sourceUsername = un membru (cel mai recent UpdatedAt/AddedAt)
     const recReq = pool.request()
       .input("userId", sql.Int, userId)
       .input("limit", sql.Int, limit);
@@ -91,17 +90,19 @@ export const getWeeklyRecommendations = async (req, res) => {
           ub.BookId,
           COUNT(DISTINCT ub.UserId) AS memberCount,
           MAX(CASE
-                WHEN ub.UpdatedAt >= DATEADD(day, -30, GETDATE())
+                WHEN ISNULL(ub.UpdatedAt, ub.AddedAt) >= DATEADD(day, -30, GETDATE())
                 THEN 1 ELSE 0
               END) AS recentBoost
         FROM UserBooks ub
         WHERE ub.UserId IN (${membersIn})
         GROUP BY ub.BookId
       ),
-      myBooks AS (
-        SELECT BookId
-        FROM UserBooks
-        WHERE UserId = @userId
+      -- toate OpenLibraryId-urile pe care userul le are deja
+      myWorks AS (
+        SELECT DISTINCT b.OpenLibraryId
+        FROM UserBooks ub
+        JOIN Books b ON b.Id = ub.BookId
+        WHERE ub.UserId = @userId
       ),
       ranked AS (
         SELECT
@@ -110,8 +111,21 @@ export const getWeeklyRecommendations = async (req, res) => {
           mb.recentBoost,
           CAST((1.0 * mb.memberCount + 1.0 * mb.recentBoost) AS FLOAT) AS score
         FROM memberBooks mb
-        LEFT JOIN myBooks me ON me.BookId = mb.BookId
-        WHERE me.BookId IS NULL
+        JOIN Books b ON b.Id = mb.BookId
+        LEFT JOIN myWorks mw ON mw.OpenLibraryId = b.OpenLibraryId
+        WHERE mw.OpenLibraryId IS NULL
+      ),
+      sourcePick AS (
+        SELECT
+          ub.BookId,
+          ub.UserId,
+          ROW_NUMBER() OVER (
+            PARTITION BY ub.BookId
+            ORDER BY ISNULL(ub.UpdatedAt, ub.AddedAt) DESC
+          ) AS rn
+        FROM UserBooks ub
+        WHERE ub.UserId IN (${membersIn})
+          AND ub.UserId <> @userId   -- safety: nu poate fi chiar userul curent
       )
       SELECT TOP (@limit)
         b.Id AS bookId,
@@ -123,9 +137,13 @@ export const getWeeklyRecommendations = async (req, res) => {
         b.Language AS language,
         r.score,
         r.memberCount,
-        r.recentBoost
+        r.recentBoost,
+        u.Id AS sourceUserId,
+        u.Username AS sourceUsername
       FROM ranked r
       JOIN Books b ON b.Id = r.BookId
+      LEFT JOIN sourcePick sp ON sp.BookId = r.BookId AND sp.rn = 1
+      LEFT JOIN Users u ON u.Id = sp.UserId
       ORDER BY r.score DESC, r.memberCount DESC, b.Title ASC
     `);
 
@@ -138,10 +156,9 @@ export const getWeeklyRecommendations = async (req, res) => {
       publishedYear: row.publishedYear,
       language: row.language,
       score: Number(row.score),
-      reason:
-        row.memberCount >= 3 ? "Loved by multiple members in your group"
-        : row.recentBoost ? "Trending in your group"
-        : "Popular in your group"
+      sourceUserId: row.sourceUserId ?? null,
+      sourceUsername: row.sourceUsername ?? null,
+      reason: row.sourceUsername ? `From @${row.sourceUsername}` : "From your group"
     }));
 
     return res.json({
@@ -155,3 +172,4 @@ export const getWeeklyRecommendations = async (req, res) => {
     return res.status(500).json({ error: "Failed to generate recommendations" });
   }
 };
+

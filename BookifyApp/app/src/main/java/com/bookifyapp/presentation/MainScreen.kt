@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.bookifyapp.presentation.navigation.MainNavGraph
-import com.bookifyapp.presentation.navigation.bottomBar.BottomNavBar
+import com.bookifyapp.navigation.MainNavGraph
+import com.bookifyapp.navigation.bottomBar.BottomNavBar
 
 @Composable
 fun MainScreen(

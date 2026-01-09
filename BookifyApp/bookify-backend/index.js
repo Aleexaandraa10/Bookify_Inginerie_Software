@@ -188,49 +188,102 @@ app.get("/users/:id/public", async (req, res) => {
 //                                  ENDPOINTURI BOOK
 // =================================================================================================
 app.post("/books/addOrGet", async (req, res) => {
-    try {
-        const {
-            openLibraryId,
-            title,
-            author,
-            coverUrl,
-            publishedYear,
-            language
-        } = req.body;
+  try {
+    let {
+      openLibraryId,
+      title,
+      author,
+      coverUrl,
+      publishedYear,
+      language
+    } = req.body;
 
-        const pool = await getConnection();
-
-        // verificăm dacă există cartea
-        const existing = await pool.request()
-            .input("openLibraryId", openLibraryId)
-            .query("SELECT Id FROM Books WHERE OpenLibraryId = @openLibraryId");
-
-        if (existing.recordset.length > 0) {
-            return res.json({ bookId: existing.recordset[0].Id });
-        }
-
-        // dacă nu există → o inserăm
-        const insert = await pool.request()
-            .input("openLibraryId", openLibraryId)
-            .input("title", title)
-            .input("author", author)
-            .input("coverUrl", coverUrl)
-            .input("publishedYear", publishedYear)
-            .input("language", language)
-            .query(`
-                INSERT INTO Books (OpenLibraryId, Title, Author, CoverUrl, PublishedYear, Language)
-                OUTPUT INSERTED.Id
-                VALUES (@openLibraryId, @title, @author,
-                        @coverUrl, @publishedYear, @language)
-            `);
-
-        res.json({ bookId: insert.recordset[0].Id });
-
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Failed to add/get book" });
+    if (!openLibraryId || !title) {
+      return res.status(400).json({ error: "openLibraryId and title are required" });
     }
+
+    // normalizează id-ul (acceptă și "/works/OL...W")
+    openLibraryId = String(openLibraryId).trim();
+    openLibraryId = openLibraryId.replace(/^\/works\//, ""); // "/works/OL82563W" -> "OL82563W"
+
+    // optional: normalizează strings
+    title = String(title).trim();
+    author = author != null ? String(author).trim() : null;
+    coverUrl = coverUrl != null ? String(coverUrl).trim() : null;
+    language = language != null ? String(language).trim() : null;
+
+    const pool = await getConnection();
+
+    // MERGE atomic (nu mai ai race condition)
+    const result = await pool.request()
+      .input("openLibraryId", openLibraryId)
+      .input("title", title)
+      .input("author", author)
+      .input("coverUrl", coverUrl)
+      .input("publishedYear", publishedYear ?? null)
+      .input("language", language)
+      .query(`
+        MERGE Books WITH (HOLDLOCK) AS target
+        USING (SELECT @openLibraryId AS OpenLibraryId) AS src
+        ON target.OpenLibraryId = src.OpenLibraryId
+
+        WHEN MATCHED THEN
+          UPDATE SET
+            -- nu strica ce există; completează doar lipsurile
+            CoverUrl = CASE
+              WHEN (target.CoverUrl IS NULL OR LTRIM(RTRIM(target.CoverUrl)) = '')
+                   AND @coverUrl IS NOT NULL AND LTRIM(RTRIM(@coverUrl)) <> ''
+              THEN @coverUrl ELSE target.CoverUrl END,
+
+            PublishedYear = CASE
+              WHEN target.PublishedYear IS NULL AND @publishedYear IS NOT NULL
+              THEN @publishedYear ELSE target.PublishedYear END,
+
+            Language = CASE
+              WHEN (target.Language IS NULL OR LTRIM(RTRIM(target.Language)) = '')
+                   AND @language IS NOT NULL AND LTRIM(RTRIM(@language)) <> ''
+              THEN @language ELSE target.Language END,
+
+            -- title/author: poți decide dacă vrei să le updatezi sau nu
+            Title = CASE
+              WHEN (target.Title IS NULL OR LTRIM(RTRIM(target.Title)) = '') THEN @title
+              ELSE target.Title
+            END,
+            Author = CASE
+              WHEN (target.Author IS NULL OR LTRIM(RTRIM(target.Author)) = '') AND @author IS NOT NULL
+              THEN @author ELSE target.Author END
+
+        WHEN NOT MATCHED THEN
+          INSERT (OpenLibraryId, Title, Author, CoverUrl, PublishedYear, Language)
+          VALUES (@openLibraryId, @title, @author, @coverUrl, @publishedYear, @language)
+
+        OUTPUT inserted.Id AS bookId;
+      `);
+
+    return res.json({ bookId: result.recordset[0].bookId });
+
+  } catch (err) {
+    console.error("addOrGet error:", err);
+
+    // dacă ai UNIQUE index și totuși se lovește de concurență:
+    if (err?.number === 2627 || err?.number === 2601) {
+      try {
+        const pool = await getConnection();
+        const existing = await pool.request()
+          .input("openLibraryId", String(req.body.openLibraryId).replace(/^\/works\//, "").trim())
+          .query(`SELECT Id AS bookId FROM Books WHERE OpenLibraryId = @openLibraryId`);
+        if (existing.recordset.length > 0) {
+          return res.json({ bookId: existing.recordset[0].bookId });
+        }
+      } catch (e2) {
+        console.error("duplicate recover failed:", e2);
+      }
+    }
+
+    return res.status(500).json({ error: "Failed to add/get book" });
+  }
 });
+
 
 
 app.get("/books/:id", async (req, res) => {

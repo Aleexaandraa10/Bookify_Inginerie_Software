@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.navigation
+package com.bookifyapp.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController

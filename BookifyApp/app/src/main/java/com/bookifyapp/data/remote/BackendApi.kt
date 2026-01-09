@@ -16,10 +16,12 @@ import com.bookifyapp.data.dto.groups.JoinGroupRequest
 import com.bookifyapp.data.dto.groups.LeaveGroupRequest
 import com.bookifyapp.data.dto.groups.MessageDto
 import com.bookifyapp.data.dto.groups.RemoveMemberRequest
+import com.bookifyapp.data.dto.recommendations.WeeklyRecommendationsResponseDto
 import com.bookifyapp.data.dto.userbooks.PublicBookDto
 import com.bookifyapp.data.dto.userbooks.PublicUserDto
 import com.bookifyapp.data.dto.summary.SummaryRequestDto
 import com.bookifyapp.data.dto.summary.SummaryResponseDto
+import com.squareup.moshi.JsonClass
 import retrofit2.http.DELETE
 import retrofit2.http.Query
 
@@ -79,8 +81,8 @@ data class BookDetailsResponse(
 data class AddOrGetBookRequest(
     val openLibraryId: String,
     val title: String,
-    val author: String,
-    val coverUrl: String,
+    val author: String?,
+    val coverUrl: String?,
     val publishedYear: Int?,
     val language: String?
 )
@@ -347,4 +349,14 @@ interface BackendApi {
         @Body body: SummaryRequestDto
     ): SummaryResponseDto
 
+
+    // =============================================================================================
+    //                                        RECOMMENDATION
+    // =============================================================================================
+    @GET("recommendations/weekly")
+    suspend fun getWeeklyRecommendations(
+        @Header("Authorization") token: String,
+        @Query("groupId") groupId: Int? = null,
+        @Query("limit") limit: Int = 10
+    ): WeeklyRecommendationsResponseDto
 }
