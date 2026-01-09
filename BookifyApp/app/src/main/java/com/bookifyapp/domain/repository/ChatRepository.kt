@@ -1,8 +1,8 @@
 package com.bookifyapp.domain.repository
 
-import com.bookifyapp.data.remote.dto.groups.GroupMemberDto
-import com.bookifyapp.data.remote.dto.groups.GroupRequestDto
-import com.bookifyapp.data.remote.dto.groups.GroupSearchDto
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 

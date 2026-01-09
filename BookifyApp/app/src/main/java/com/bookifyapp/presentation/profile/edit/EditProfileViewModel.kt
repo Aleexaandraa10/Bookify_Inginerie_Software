@@ -3,7 +3,7 @@ package com.bookifyapp.presentation.profile.edit
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.UpdateUserRequest
 import dagger.hilt.android.lifecycle.HiltViewModel

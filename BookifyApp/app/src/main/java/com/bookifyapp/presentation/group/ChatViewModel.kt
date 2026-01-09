@@ -6,10 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bookifyapp.data.local.UserPreferences // Asigura-te ca ai acest import
-import com.bookifyapp.data.remote.dto.groups.GroupMemberDto
-import com.bookifyapp.data.remote.dto.groups.GroupRequestDto
-import com.bookifyapp.data.remote.dto.groups.GroupSearchDto
+import com.bookifyapp.common.UserPreferences // Asigura-te ca ai acest import
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 import com.bookifyapp.domain.repository.ChatRepository

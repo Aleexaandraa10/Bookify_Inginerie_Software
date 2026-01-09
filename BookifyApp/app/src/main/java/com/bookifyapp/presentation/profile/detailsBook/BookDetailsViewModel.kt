@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.UpdateBookDetailsRequest
 import dagger.hilt.android.lifecycle.HiltViewModel

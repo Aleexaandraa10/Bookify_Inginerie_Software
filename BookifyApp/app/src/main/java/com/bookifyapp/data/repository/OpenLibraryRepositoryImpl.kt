@@ -2,8 +2,8 @@ package com.bookifyapp.data.repository
 
 import com.bookifyapp.data.remote.OpenLibraryApi
 import com.bookifyapp.domain.repository.OpenLibraryRepository
-import com.bookifyapp.data.remote.dto.userbooks.BookDto
-import com.bookifyapp.data.remote.dto.summary.getDescriptionText
+import com.bookifyapp.data.dto.userbooks.BookDto
+import com.bookifyapp.data.dto.summary.getDescriptionText
 import jakarta.inject.Inject
 
 class OpenLibraryRepositoryImpl @Inject constructor(

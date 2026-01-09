@@ -1,8 +1,8 @@
 package com.bookifyapp.data.remote
 
 
-import com.bookifyapp.data.remote.dto.userbooks.SearchResponseDto
-import com.bookifyapp.data.remote.dto.summary.WorkDetailsDto
+import com.bookifyapp.data.dto.userbooks.SearchResponseDto
+import com.bookifyapp.data.dto.summary.WorkDetailsDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query

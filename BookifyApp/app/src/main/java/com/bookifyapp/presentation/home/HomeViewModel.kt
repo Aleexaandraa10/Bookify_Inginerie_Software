@@ -1,9 +1,11 @@
 package com.bookifyapp.presentation.home
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first

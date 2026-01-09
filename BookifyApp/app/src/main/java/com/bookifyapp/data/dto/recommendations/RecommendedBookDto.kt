@@ -1,4 +1,4 @@
-package com.bookifyapp.data.remote.dto.recommendations
+package com.bookifyapp.data.dto.recommendations
 
 import com.squareup.moshi.Json
 

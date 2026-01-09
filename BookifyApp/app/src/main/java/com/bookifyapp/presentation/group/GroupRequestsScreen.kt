@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
-import com.bookifyapp.data.remote.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

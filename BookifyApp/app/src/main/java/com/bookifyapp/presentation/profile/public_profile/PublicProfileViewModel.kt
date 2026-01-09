@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.bookifyapp.data.remote.AddBookToUserRequest
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.UpdateBookDetailsRequest
-import com.bookifyapp.data.remote.dto.userbooks.PublicBookDto
-import com.bookifyapp.data.remote.dto.userbooks.PublicUserDto
+import com.bookifyapp.data.dto.userbooks.PublicBookDto
+import com.bookifyapp.data.dto.userbooks.PublicUserDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

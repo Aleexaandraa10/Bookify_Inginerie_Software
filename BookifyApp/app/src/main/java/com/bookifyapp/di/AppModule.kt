@@ -16,7 +16,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.repository.ChatRepositoryImpl
 import com.bookifyapp.data.repository.SummaryRepositoryImpl
 import com.bookifyapp.domain.repository.ChatRepository

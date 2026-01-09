@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookifyapp.common.Resource
 import com.bookifyapp.data.remote.BackendApi
-import com.bookifyapp.data.remote.dto.summary.SummaryRequestDto
-import com.bookifyapp.domain.repository.OpenLibraryRepository
 import com.bookifyapp.domain.use_case.GenerateBookSummaryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch

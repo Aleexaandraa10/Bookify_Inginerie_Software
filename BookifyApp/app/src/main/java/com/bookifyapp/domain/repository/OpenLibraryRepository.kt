@@ -1,6 +1,6 @@
 package com.bookifyapp.domain.repository
 
-import com.bookifyapp.data.remote.dto.userbooks.BookDto
+import com.bookifyapp.data.dto.userbooks.BookDto
 
 interface OpenLibraryRepository {
     suspend fun searchBooks(title: String, authorName: String): List<BookDto>

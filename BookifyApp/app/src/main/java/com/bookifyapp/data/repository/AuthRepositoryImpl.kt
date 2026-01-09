@@ -1,7 +1,7 @@
 package com.bookifyapp.data.repository
 
 import android.util.Log
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.InitUserRequest
 import com.bookifyapp.domain.repository.AuthRepository

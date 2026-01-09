@@ -3,7 +3,7 @@ package com.bookifyapp.presentation.profile.addBook
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookifyapp.common.Resource
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.AddBookToUserRequest
 import com.bookifyapp.data.remote.AddOrGetBookRequest
 import com.bookifyapp.data.remote.BackendApi

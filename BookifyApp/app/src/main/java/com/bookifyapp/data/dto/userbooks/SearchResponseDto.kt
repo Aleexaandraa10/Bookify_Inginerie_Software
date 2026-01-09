@@ -1,4 +1,4 @@
-package com.bookifyapp.data.remote.dto.userbooks
+package com.bookifyapp.data.dto.userbooks
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass

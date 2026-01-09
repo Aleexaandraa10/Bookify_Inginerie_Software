@@ -1,4 +1,4 @@
-package com.bookifyapp.data.remote.dto.summary
+package com.bookifyapp.data.dto.summary
 
 import com.squareup.moshi.JsonClass
 import kotlin.collections.get

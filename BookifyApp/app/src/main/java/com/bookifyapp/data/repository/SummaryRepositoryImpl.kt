@@ -1,7 +1,7 @@
 package com.bookifyapp.data.repository
 
 import com.bookifyapp.data.remote.BackendApi
-import com.bookifyapp.data.remote.dto.summary.SummaryRequestDto
+import com.bookifyapp.data.dto.summary.SummaryRequestDto
 import com.bookifyapp.domain.repository.SummaryRepository
 import javax.inject.Inject
 

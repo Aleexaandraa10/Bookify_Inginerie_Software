@@ -1,4 +1,4 @@
-package com.bookifyapp.data.remote.dto.summary
+package com.bookifyapp.data.dto.summary
 
 data class SummaryResponseDto(
     val summary: String
