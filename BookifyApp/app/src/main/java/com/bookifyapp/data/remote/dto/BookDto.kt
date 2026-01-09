@@ -58,3 +58,4 @@ fun BookDto.toBook(): Book {
         authorName = if (authorName.isNullOrEmpty()) listOf("Unknown author") else authorName
     )
 }
+

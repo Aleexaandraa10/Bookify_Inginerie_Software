@@ -18,7 +18,9 @@ import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.bookifyapp.data.local.UserPreferences
 import com.bookifyapp.data.repository.ChatRepositoryImpl
+import com.bookifyapp.data.repository.SummaryRepositoryImpl
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.repository.SummaryRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Module
@@ -26,8 +28,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 object AppModule {
 
     private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
-//    private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
-    private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    //private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
+    //private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    private const val BACKEND_BASE_URL = "https://serverbookify-8oic.onrender.com/"
 
     @Provides
     @Singleton
@@ -46,6 +49,12 @@ object AppModule {
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(OpenLibraryApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSummaryRepository(api: BackendApi): SummaryRepository {
+        return SummaryRepositoryImpl(api)
     }
 
     @Provides
@@ -69,10 +78,6 @@ object AppModule {
             .build()
             .create(BackendApi::class.java)
     }
-    //Atunci cand se va folosi o instanta pentru BackendApi,
-    //se va folosi functia de mai sus
-
-
 
     @Provides
     @Singleton
@@ -82,12 +87,9 @@ object AppModule {
         return UserPreferences(context)
     }
 
-    // In interiorul object AppModule:
-
     @Provides
     @Singleton
     fun provideChatRepository(api: BackendApi): ChatRepository {
         return ChatRepositoryImpl(api)
     }
-
 }

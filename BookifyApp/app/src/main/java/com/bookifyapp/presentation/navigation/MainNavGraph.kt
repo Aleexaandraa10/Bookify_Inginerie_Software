@@ -26,6 +26,7 @@ import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
+import com.bookifyapp.presentation.main.profile.summary.BookSummaryScreen
 import com.bookifyapp.presentation.public_profile.PublicProfileScreen
 
 @Composable
@@ -203,6 +204,19 @@ fun MainNavGraph(
                 navController = bottomNavController,
             )
         }
+
+        composable(
+            route = Screen.BookSummary.route,
+            arguments = listOf(navArgument("bookId") { type = NavType.IntType })
+        ) { entry ->
+            val bookId = entry.arguments?.getInt("bookId") ?: return@composable
+
+            BookSummaryScreen(
+                navController = bottomNavController,
+                bookId = bookId
+            )
+        }
+
 
         composable(
             route = Screen.PublicProfile.route,

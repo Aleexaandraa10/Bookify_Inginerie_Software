@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.bookifyapp.data.local.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.UserBookItem
+import com.bookifyapp.domain.use_case.GenerateBookSummaryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -17,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userPrefs: UserPreferences,
-    private val backendApi: BackendApi
+    private val backendApi: BackendApi,
 ) : ViewModel() {
 
     var email by mutableStateOf("")

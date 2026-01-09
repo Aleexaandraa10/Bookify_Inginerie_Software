@@ -3,6 +3,7 @@ package com.bookifyapp.data.repository
 import com.bookifyapp.data.remote.OpenLibraryApi
 import com.bookifyapp.domain.repository.OpenLibraryRepository
 import com.bookifyapp.data.remote.dto.BookDto
+import com.bookifyapp.data.remote.dto.getDescriptionText
 import jakarta.inject.Inject
 
 class OpenLibraryRepositoryImpl @Inject constructor(
@@ -13,6 +14,11 @@ class OpenLibraryRepositoryImpl @Inject constructor(
         if (title.isBlank()) return api.searchBooks(null, authorName = authorName).docs
         if (authorName.isBlank()) return api.searchBooks(title = title, null).docs
         return api.searchBooks(title = title, authorName = authorName).docs
-    }//Permite cautarea prin titlu sau autor
-    //desi suprascrie ce e in interfata, foloseste ce e in api
+    }
+
+    override suspend fun getBookDescription(workKey: String): String? {
+        val workId = workKey.substringAfterLast("/") // "/works/OL24156W" -> "OL24156W"
+        val details = api.getWorkDetails(workId)
+        return details.getDescriptionText()
+    }
 }

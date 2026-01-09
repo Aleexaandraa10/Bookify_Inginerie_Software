@@ -1,10 +1,13 @@
-// index.js
 import express from "express";
 import cors from "cors";
 import { getConnection } from "./db.js";
 import { verifyToken } from "./verifyToken.js";
 import sql from "mssql";
-
+import { createGroup, getUserGroups, sendMessage, getMessages,
+    searchGroups, joinGroup, getGroupRequests, handleRequest,
+    getGroupMembers, leaveGroup, removeMember, deleteGroup
+ } from "./groupController.js";
+import { generateBookSummary } from "./aiController.js";
 
 
 const app = express();
@@ -28,8 +31,9 @@ app.get("/books", async (req, res) => {
     }
 });
 
-///// ENDPOINTURI USER
-// endpoint --> Creează user în SQL dacă nu există + returnează sqlUserId
+// =================================================================================================
+//                                  ENDPOINTURI USER
+// =================================================================================================
 app.post("/users/init", verifyToken, async (req, res) => {
     try {
         const firebaseUid = req.firebaseUid;
@@ -80,7 +84,7 @@ app.post("/users/init", verifyToken, async (req, res) => {
     }
 });
 
-// endpoint user --> returneaza datele despre user
+
 app.get("/users/:id", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -99,7 +103,6 @@ app.get("/users/:id", async (req, res) => {
         // si eu am vrut sa le fac cu litere mici ca sa pastrez consistenta
         //variabilelor prin aplicatie
         // Vezi in BackendApi --> UserResponse
-
         res.json({
             id: u.Id,
             firebaseUid: u.FirebaseUid,
@@ -117,7 +120,7 @@ app.get("/users/:id", async (req, res) => {
     }
 });
 
-// endpoint user --> update date despre user
+
 app.put("/users/:id/update", async (req, res) => {
     try {
         const { username, bio, country, photoUrl } = req.body;
@@ -180,9 +183,9 @@ app.get("/users/:id/public", async (req, res) => {
 });
 
 
-
-///// ENDPOINTURI BOOK
-// endpoint --> Adaugă cartea dacă nu există în Books, altfel returnează BookId
+// =================================================================================================
+//                                  ENDPOINTURI BOOK
+// =================================================================================================
 app.post("/books/addOrGet", async (req, res) => {
     try {
         const {
@@ -229,8 +232,6 @@ app.post("/books/addOrGet", async (req, res) => {
 });
 
 
-
-// endpoint --> carte cu detalii
 app.get("/books/:id", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -252,11 +253,9 @@ app.get("/books/:id", async (req, res) => {
 });
 
 
-///// ENDPOINTURI USERBOOKS
-
-
-
-// endpoint --> carte cu detalii
+// =================================================================================================
+//                                  ENDPOINTURI USERBOOKS
+// =================================================================================================
 app.get("/userbooks/details/:userId/:bookId", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -279,9 +278,6 @@ app.get("/userbooks/details/:userId/:bookId", async (req, res) => {
         res.status(500).json({ error: "Failed to fetch book" });
     }
 });
-
-
-
 
 
 // Leagă userul de carte → adaugă în biblioteca lui
@@ -332,6 +328,7 @@ app.post("/userbooks/add", async (req, res) => {
         res.status(500).json({ error: "Failed to add book to user library" });
     }
 });
+
 
 app.post("/userbooks/remove", async (req, res) => {
     try {
@@ -408,6 +405,7 @@ app.put("/userbooks/update", async (req, res) => {
 
 });
 
+
 // Biblioteca unui user
 app.get("/userbooks/:userId", async (req, res) => {
     try {
@@ -429,6 +427,7 @@ app.get("/userbooks/:userId", async (req, res) => {
         res.status(500).json({ error: "Failed to fetch user library" });
     }
 });
+
 
 // Biblioteca unui user accesat din grup
 app.get("/users/:userId/public-books", async (req, res) => {
@@ -461,14 +460,9 @@ app.get("/users/:userId/public-books", async (req, res) => {
   }
 });
 
-
-
-//GROUPS:
-import { createGroup, getUserGroups, sendMessage, getMessages,
-    searchGroups, joinGroup, getGroupRequests, handleRequest,
-    getGroupMembers, leaveGroup, removeMember, deleteGroup
- } from "./groupController.js";
-
+// =================================================================================================
+//                                  ENDPOINTURI GROUPS
+// =================================================================================================
 // 1. Creeaza grup
 app.post("/groups/create", createGroup);    
 // 2. Vezi grupurile mele
@@ -502,14 +496,20 @@ app.post("/groups/remove", removeMember);
 // Sterge grup (Delete)
 app.delete("/groups/:groupId", deleteGroup);
 
+// =================================================================================================
+//                                  ENDPOINTURI AI
+// =================================================================================================
+app.post("/ai/summary", generateBookSummary);
 
 
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+}); //Pentru render
 
+
+// --> ce era inainte:
 // const PORT = 3000;
 // app.listen(PORT, () => {
 //     console.log(`Bookify backend running on http://localhost:${PORT}`);
 // });
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});//Pentru render

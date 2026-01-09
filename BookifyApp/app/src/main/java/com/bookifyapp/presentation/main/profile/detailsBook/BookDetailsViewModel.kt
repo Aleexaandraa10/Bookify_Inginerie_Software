@@ -15,6 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,6 +40,44 @@ class BookDetailsViewModel @Inject constructor(
     var notes by mutableStateOf("")
     var currentPage by mutableStateOf(1)
     var privacy by mutableStateOf("")
+
+    var editMode by mutableStateOf(false)
+        private set
+
+    private var initialStatus: String = ""
+    private var initialRating: Int = 1
+    private var initialNotes: String = ""
+    private var initialCurrentPage: Int = 1
+    private var initialPrivacy: String = ""
+    fun startEditing() {
+        editMode = true
+    }
+
+    fun cancelEditing() {
+        // revii la valorile inițiale (opțional, dar recomandat)
+        status = initialStatus
+        rating = initialRating
+        notes = initialNotes
+        currentPage = initialCurrentPage
+        privacy = initialPrivacy
+        editMode = false
+    }
+
+    fun hasUnsavedChanges(): Boolean {
+        return status != initialStatus ||
+                rating != initialRating ||
+                notes != initialNotes ||
+                currentPage != initialCurrentPage ||
+                privacy != initialPrivacy
+    }
+
+    private fun snapshotInitial() {
+        initialStatus = status
+        initialRating = rating
+        initialNotes = notes
+        initialCurrentPage = currentPage
+        initialPrivacy = privacy
+    }
 
     init {
         loadBookDetails()
@@ -72,6 +111,11 @@ class BookDetailsViewModel @Inject constructor(
 
                 _state.value = BookDetailsState(successMessage = resp.message)
 
+                // după ce salvează cu succes -> ieșim din edit mode
+                editMode = false
+
+
+
             } catch (e: Exception){
                 _state.value = BookDetailsState(errorMessage = e.message)
             }
@@ -95,24 +139,28 @@ class BookDetailsViewModel @Inject constructor(
                 notes = userBook.userBooks.notes ?: ""
                 currentPage = userBook.userBooks.currentPage ?: 1
                 privacy = userBook.userBooks.privacy ?: ""
+                snapshotInitial()
+                editMode = false
+
 
                 Log.d("BookDetailsViewModel", "loadBookDetails: ${userBook.userBooks.status}")
                 Log.d("BookDetailsViewModel", "loadBookDetails: ${userBook.userBooks.rating}")
                 Log.d("BookDetailsViewModel", "loadBookDetails: ${userBook.userBooks.notes}")
                 Log.d("BookDetailsViewModel", "loadBookDetails: ${userBook.userBooks.currentPage}")
 
-
-                _state.value = BookDetailsState(successMessage = "Successfully loaded")
             } catch (e: Exception) {
                 Log.d("BookDetailsViewModel", "Error: ${e.message} ${e.cause}")
                 _state.value = BookDetailsState(errorMessage = e.message)
             }
         }
     }
+    fun clearSuccessMessage() {
+        _state.update { it.copy(successMessage = null) }
+    }
 
-
-
-
+    fun clearErrorMessage() {
+        _state.update { it.copy(errorMessage = null) }
+    }
 }
 
 data class BookDetailsState(

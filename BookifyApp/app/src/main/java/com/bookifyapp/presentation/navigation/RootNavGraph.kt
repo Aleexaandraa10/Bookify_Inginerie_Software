@@ -10,12 +10,6 @@ import com.bookifyapp.presentation.main.MainScreen
 fun RootNavGraph(
     navController: NavHostController
 ){
-//NOT REALLY, IS A MOBILE APPLICATION
-    /* TODO: After implementing authentication
-//    val token = "JSON Web Token"
-//    val startDestination = if(token.isNotEmpty()) Graph.MAIN else Graph.AUTH
-     */
-
     NavHost(
         navController = navController,
         startDestination = Graph.AUTH

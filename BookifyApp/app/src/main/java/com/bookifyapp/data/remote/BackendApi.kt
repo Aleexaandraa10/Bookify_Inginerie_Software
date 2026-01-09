@@ -5,7 +5,6 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.GET
-import retrofit2.http.Headers
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import com.bookifyapp.data.remote.dto.GroupDto
@@ -19,6 +18,8 @@ import com.bookifyapp.data.remote.dto.MessageDto
 import com.bookifyapp.data.remote.dto.RemoveMemberRequest
 import com.bookifyapp.data.remote.dto.PublicBookDto
 import com.bookifyapp.data.remote.dto.PublicUserDto
+import com.bookifyapp.data.remote.dto.SummaryRequestDto
+import com.bookifyapp.data.remote.dto.SummaryResponseDto
 import retrofit2.http.DELETE
 import retrofit2.http.Query
 
@@ -52,8 +53,6 @@ data class InitUserResponse(
     val sqlUserId: Int
 )
 
-// --- BOOKS ---
-
 data class BookDetailsResponse(
     @Json(name = "Id")
     val id: Int,
@@ -77,8 +76,6 @@ data class BookDetailsResponse(
     val language: String?
 )
 
-
-
 data class AddOrGetBookRequest(
     val openLibraryId: String,
     val title: String,
@@ -92,8 +89,6 @@ data class AddOrGetBookResponse(
     val bookId: Int
 )
 
-
-// --- USERBOOKS ---
 
 data class UserBooksDetails(
     @Json(name = "UserId")
@@ -122,30 +117,21 @@ data class GetUserBooksResponse(
     val userBooks: UserBooksDetails
 )
 
-
 data class AddBookToUserRequest(
     val userId: Int,
     val bookId: Int,
     val status: String   // "to_read", "reading", etc.
 )
 
-
 data class UpdateBookDetailsRequest(
     val userId: Int,
-
     val bookId: Int,
-
     val status: String,
-
     val rating: Int?,
-
     val notes: String?,
-
     val currentPage: Int?,
-
     val privacy: String?
 )
-
 
 data class RemoveBookFromUserRequest(
     val userId: Int,
@@ -201,9 +187,13 @@ data class CreateGroupResponse(
     val groupId: Int
 )
 
+data class MessageResponse(val message: String)
 
 interface BackendApi {
 
+    // =============================================================================================
+    //                                           USERS
+    // =============================================================================================
     @POST("users/init")
     suspend fun initUser(
         @Header("Authorization") token: String,
@@ -235,8 +225,9 @@ interface BackendApi {
 
 
 
-    // ---------------------- BOOKS ----------------------
-
+    // =============================================================================================
+    //                                           BOOKS
+    // =============================================================================================
     @GET("books/{bookId}")
     suspend fun getBook(
         @Path("bookId") bookId: Int
@@ -250,11 +241,10 @@ interface BackendApi {
 
 
 
-// -------------------- USERBOOKS --------------------
 
-    data class MessageResponse(val message: String)
-
-
+    // =============================================================================================
+    //                                      USERBOOKS
+    // =============================================================================================
     @GET("userbooks/details/{userId}/{bookId}")
     suspend fun getUserBook(
         @Path("userId") userId: Int,
@@ -281,7 +271,10 @@ interface BackendApi {
         @Path("userId") userId: Int
     ): List<UserBookItem>
 
-    //Groups
+
+    // =============================================================================================
+    //                                           GROUPS
+    // =============================================================================================
 
     // 1. Creeaza un grup nou
     // Node.js: app.post("/groups/create", ...)
@@ -343,4 +336,15 @@ interface BackendApi {
 
     @DELETE("groups/{groupId}")
     suspend fun deleteGroup(@Path("groupId") groupId: Int): MessageResponse
+
+
+    // =============================================================================================
+    //                                           AI
+    // =============================================================================================
+
+    @POST("ai/summary")
+    suspend fun generateSummary(
+        @Body body: SummaryRequestDto
+    ): SummaryResponseDto
+
 }
