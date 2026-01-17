@@ -1,8 +1,8 @@
 package com.bookifyapp.domain.repository
 
-import com.bookifyapp.data.remote.dto.GroupMemberDto
-import com.bookifyapp.data.remote.dto.GroupRequestDto
-import com.bookifyapp.data.remote.dto.GroupSearchDto
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 
@@ -13,6 +13,8 @@ interface ChatRepository {
     suspend fun getUserGroups(userId: Int): List<Group>
 
     suspend fun sendMessage(groupId: Int, userId: Int, content: String): Boolean
+
+    suspend fun deleteMessage(messageId: Int): Boolean
 
     suspend fun getMessages(groupId: Int): List<Message>
 

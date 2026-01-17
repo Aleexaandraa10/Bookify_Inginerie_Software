@@ -1,8 +1,8 @@
 package com.bookifyapp.di
 
 import android.content.Context
-import com.bookifyapp.data.auth.AuthRepositoryImpl
-import com.bookifyapp.domain.auth.AuthRepository
+import com.bookifyapp.data.repository.AuthRepositoryImpl
+import com.bookifyapp.domain.repository.AuthRepository
 import com.bookifyapp.data.remote.OpenLibraryApi
 import com.bookifyapp.data.repository.OpenLibraryRepositoryImpl
 import com.bookifyapp.domain.repository.OpenLibraryRepository
@@ -16,9 +16,15 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import com.bookifyapp.data.local.UserPreferences
+import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.repository.ChatRepositoryImpl
+import com.bookifyapp.data.repository.RecommendationRepositoryImpl
+import com.bookifyapp.data.repository.SummaryRepositoryImpl
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.repository.RecommendationRepository
+import com.bookifyapp.domain.repository.SummaryRepository
+import com.google.firebase.auth.FirebaseAuth
+import dagger.Binds
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Module
@@ -26,8 +32,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 object AppModule {
 
     private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
-//    private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
-    private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    //private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
+    //private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    private const val BACKEND_BASE_URL = "https://serverbookify-trnr.onrender.com"
 
     @Provides
     @Singleton
@@ -46,6 +53,27 @@ object AppModule {
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(OpenLibraryApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSummaryRepository(api: BackendApi): SummaryRepository {
+        return SummaryRepositoryImpl(api)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth {
+        return FirebaseAuth.getInstance()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRecommendationRepository(
+        api: BackendApi,
+        auth: FirebaseAuth
+    ): RecommendationRepository {
+        return RecommendationRepositoryImpl(api, auth)
     }
 
     @Provides
@@ -69,10 +97,6 @@ object AppModule {
             .build()
             .create(BackendApi::class.java)
     }
-    //Atunci cand se va folosi o instanta pentru BackendApi,
-    //se va folosi functia de mai sus
-
-
 
     @Provides
     @Singleton
@@ -82,12 +106,9 @@ object AppModule {
         return UserPreferences(context)
     }
 
-    // In interiorul object AppModule:
-
     @Provides
     @Singleton
     fun provideChatRepository(api: BackendApi): ChatRepository {
         return ChatRepositoryImpl(api)
     }
-
 }

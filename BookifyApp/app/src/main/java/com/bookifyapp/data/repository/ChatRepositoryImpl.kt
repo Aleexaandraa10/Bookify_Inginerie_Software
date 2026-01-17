@@ -4,15 +4,15 @@ import android.util.Log
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.data.remote.CreateGroupRequest
 import com.bookifyapp.data.remote.SendMessageRequest
-import com.bookifyapp.data.remote.dto.GroupMemberDto
-import com.bookifyapp.data.remote.dto.GroupRequestDto
-import com.bookifyapp.data.remote.dto.GroupSearchDto
-import com.bookifyapp.data.remote.dto.HandleRequestDto
-import com.bookifyapp.data.remote.dto.JoinGroupRequest
-import com.bookifyapp.data.remote.dto.LeaveGroupRequest
-import com.bookifyapp.data.remote.dto.RemoveMemberRequest
-import com.bookifyapp.data.remote.dto.toGroup
-import com.bookifyapp.data.remote.dto.toMessage
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupSearchDto
+import com.bookifyapp.data.dto.groups.HandleRequestDto
+import com.bookifyapp.data.dto.groups.JoinGroupRequest
+import com.bookifyapp.data.dto.groups.LeaveGroupRequest
+import com.bookifyapp.data.dto.groups.RemoveMemberRequest
+import com.bookifyapp.data.dto.groups.toGroup
+import com.bookifyapp.data.dto.groups.toMessage
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 import com.bookifyapp.domain.repository.ChatRepository
@@ -55,6 +55,17 @@ class ChatRepositoryImpl @Inject constructor(
             false
         }
     }
+
+    override suspend fun deleteMessage(messageId: Int): Boolean {
+        return try {
+            api.deleteMessage(messageId)
+            true
+        } catch (e: Exception) {
+            Log.e("ChatRepo", "Error deleteMessage", e)
+            false
+        }
+    }
+
 
     override suspend fun getMessages(groupId: Int): List<Message> {
         return try {

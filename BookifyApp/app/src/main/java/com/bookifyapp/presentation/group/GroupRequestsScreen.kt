@@ -12,10 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
-import com.bookifyapp.data.remote.dto.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +36,7 @@ fun GroupRequestsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Requests") },
+                title = { Text("Requests", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -50,7 +51,11 @@ fun GroupRequestsScreen(
     ) { padding ->
         if (requests.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("There aren't pending requests", color = Color.Gray)
+                Text(
+                    "There aren't pending requests",
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding)) {
@@ -77,27 +82,57 @@ fun RequestItem(
     onReject: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant) // Culoare diferita putin
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primary
+        )
     ) {
         Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = request.username, style = MaterialTheme.typography.titleMedium)
-                Text(text = "Want to enter in your group", style = MaterialTheme.typography.bodySmall)
+
+                Text(
+                    text = request.username,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = "Wants to join your group",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
             }
 
             Row {
-                // Buton REJECT (Rosu)
-                IconButton(onClick = onReject) {
-                    Icon(Icons.Default.Close, contentDescription = "Reject", tint = Color.Red)
+                IconButton(
+                    onClick = onReject,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Reject",
+                        tint = Color.Black
+                    )
                 }
-                // Buton APPROVE (Verde)
-                IconButton(onClick = onApprove) {
-                    Icon(Icons.Default.Check, contentDescription = "Approve", tint = Color(0xFF4CAF50))
+
+                IconButton(
+                    onClick = onApprove,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Approve",
+                        tint = Color(0xFF4CAF50)
+                    )
                 }
             }
         }

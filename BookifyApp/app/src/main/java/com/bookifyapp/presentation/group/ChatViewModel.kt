@@ -6,10 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bookifyapp.data.local.UserPreferences // Asigura-te ca ai acest import
-import com.bookifyapp.data.remote.dto.GroupMemberDto
-import com.bookifyapp.data.remote.dto.GroupRequestDto
-import com.bookifyapp.data.remote.dto.GroupSearchDto
+import com.bookifyapp.common.UserPreferences // Asigura-te ca ai acest import
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupRequestDto
+import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 import com.bookifyapp.domain.repository.ChatRepository
@@ -17,6 +17,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -86,6 +87,15 @@ class ChatViewModel @Inject constructor(
             val success = repository.sendMessage(groupId, userId, content)
             if (success) {
                 loadMessages(groupId)
+            }
+        }
+    }
+
+    fun deleteMessage(messageId: Int) {
+        viewModelScope.launch {
+            val success = repository.deleteMessage(messageId)
+            if (success) {
+                _messages.update { list -> list.filterNot { it.id == messageId } }
             }
         }
     }

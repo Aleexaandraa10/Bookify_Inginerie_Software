@@ -1,8 +1,14 @@
-// index.js
 import express from "express";
 import cors from "cors";
 import { getConnection } from "./db.js";
 import { verifyToken } from "./verifyToken.js";
+import sql from "mssql";
+import { createGroup, getUserGroups, sendMessage, getMessages,
+    searchGroups, joinGroup, getGroupRequests, handleRequest,
+    getGroupMembers, leaveGroup, removeMember, deleteGroup
+ } from "./groupController.js";
+import { generateBookSummary } from "./aiController.js";
+import { getWeeklyRecommendations } from "./recommendationController.js";
 
 
 const app = express();
@@ -26,8 +32,9 @@ app.get("/books", async (req, res) => {
     }
 });
 
-///// ENDPOINTURI USER
-// endpoint --> Creează user în SQL dacă nu există + returnează sqlUserId
+// =================================================================================================
+//                                  ENDPOINTURI USER
+// =================================================================================================
 app.post("/users/init", verifyToken, async (req, res) => {
     try {
         const firebaseUid = req.firebaseUid;
@@ -78,7 +85,7 @@ app.post("/users/init", verifyToken, async (req, res) => {
     }
 });
 
-// endpoint user --> returneaza datele despre user
+
 app.get("/users/:id", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -97,7 +104,6 @@ app.get("/users/:id", async (req, res) => {
         // si eu am vrut sa le fac cu litere mici ca sa pastrez consistenta
         //variabilelor prin aplicatie
         // Vezi in BackendApi --> UserResponse
-
         res.json({
             id: u.Id,
             firebaseUid: u.FirebaseUid,
@@ -115,7 +121,7 @@ app.get("/users/:id", async (req, res) => {
     }
 });
 
-// endpoint user --> update date despre user
+
 app.put("/users/:id/update", async (req, res) => {
     try {
         const { username, bio, country, photoUrl } = req.body;
@@ -145,57 +151,141 @@ app.put("/users/:id/update", async (req, res) => {
     }
 });
 
+// endpoint user --> profil public vizibil din grup
+app.get("/users/:id/public", async (req, res) => {
+  try {
+    const pool = await getConnection();
 
-///// ENDPOINTURI BOOK
-// endpoint --> Adaugă cartea dacă nu există în Books, altfel returnează BookId
-app.post("/books/addOrGet", async (req, res) => {
-    try {
-        const {
-            openLibraryId,
-            title,
-            author,
-            coverUrl,
-            publishedYear,
-            language
-        } = req.body;
+    const result = await pool.request()
+      .input("id", req.params.id)
+      .query(`
+        SELECT Id, Username, Email, Bio, Country, PhotoUrl
+        FROM Users
+        WHERE Id = @id
+      `);
 
-        const pool = await getConnection();
-
-        // verificăm dacă există cartea
-        const existing = await pool.request()
-            .input("openLibraryId", openLibraryId)
-            .query("SELECT Id FROM Books WHERE OpenLibraryId = @openLibraryId");
-
-        if (existing.recordset.length > 0) {
-            return res.json({ bookId: existing.recordset[0].Id });
-        }
-
-        // dacă nu există → o inserăm
-        const insert = await pool.request()
-            .input("openLibraryId", openLibraryId)
-            .input("title", title)
-            .input("author", author)
-            .input("coverUrl", coverUrl)
-            .input("publishedYear", publishedYear)
-            .input("language", language)
-            .query(`
-                INSERT INTO Books (OpenLibraryId, Title, Author, CoverUrl, PublishedYear, Language)
-                OUTPUT INSERTED.Id
-                VALUES (@openLibraryId, @title, @author,
-                        @coverUrl, @publishedYear, @language)
-            `);
-
-        res.json({ bookId: insert.recordset[0].Id });
-
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Failed to add/get book" });
+    if (result.recordset.length === 0) {
+      return res.status(404).json({ error: "User not found" });
     }
+
+    const u = result.recordset[0];
+    res.json({
+      id: u.Id,
+      username: u.Username,
+      email : u.Email,
+      bio: u.Bio,
+      country: u.Country,
+      photoUrl: u.PhotoUrl
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch public user profile" });
+  }
+});
+
+
+// =================================================================================================
+//                                  ENDPOINTURI BOOK
+// =================================================================================================
+app.post("/books/addOrGet", async (req, res) => {
+  try {
+    let {
+      openLibraryId,
+      title,
+      author,
+      coverUrl,
+      publishedYear,
+      language
+    } = req.body;
+
+    if (!openLibraryId || !title) {
+      return res.status(400).json({ error: "openLibraryId and title are required" });
+    }
+
+    // normalizează id-ul (acceptă și "/works/OL...W")
+    openLibraryId = String(openLibraryId).trim();
+    openLibraryId = openLibraryId.replace(/^\/works\//, ""); // "/works/OL82563W" -> "OL82563W"
+
+    // optional: normalizează strings
+    title = String(title).trim();
+    author = author != null ? String(author).trim() : null;
+    coverUrl = coverUrl != null ? String(coverUrl).trim() : null;
+    language = language != null ? String(language).trim() : null;
+
+    const pool = await getConnection();
+
+    // MERGE atomic (nu mai ai race condition)
+    const result = await pool.request()
+      .input("openLibraryId", openLibraryId)
+      .input("title", title)
+      .input("author", author)
+      .input("coverUrl", coverUrl)
+      .input("publishedYear", publishedYear ?? null)
+      .input("language", language)
+      .query(`
+        MERGE Books WITH (HOLDLOCK) AS target
+        USING (SELECT @openLibraryId AS OpenLibraryId) AS src
+        ON target.OpenLibraryId = src.OpenLibraryId
+
+        WHEN MATCHED THEN
+          UPDATE SET
+            -- nu strica ce există; completează doar lipsurile
+            CoverUrl = CASE
+              WHEN (target.CoverUrl IS NULL OR LTRIM(RTRIM(target.CoverUrl)) = '')
+                   AND @coverUrl IS NOT NULL AND LTRIM(RTRIM(@coverUrl)) <> ''
+              THEN @coverUrl ELSE target.CoverUrl END,
+
+            PublishedYear = CASE
+              WHEN target.PublishedYear IS NULL AND @publishedYear IS NOT NULL
+              THEN @publishedYear ELSE target.PublishedYear END,
+
+            Language = CASE
+              WHEN (target.Language IS NULL OR LTRIM(RTRIM(target.Language)) = '')
+                   AND @language IS NOT NULL AND LTRIM(RTRIM(@language)) <> ''
+              THEN @language ELSE target.Language END,
+
+            -- title/author: poți decide dacă vrei să le updatezi sau nu
+            Title = CASE
+              WHEN (target.Title IS NULL OR LTRIM(RTRIM(target.Title)) = '') THEN @title
+              ELSE target.Title
+            END,
+            Author = CASE
+              WHEN (target.Author IS NULL OR LTRIM(RTRIM(target.Author)) = '') AND @author IS NOT NULL
+              THEN @author ELSE target.Author END
+
+        WHEN NOT MATCHED THEN
+          INSERT (OpenLibraryId, Title, Author, CoverUrl, PublishedYear, Language)
+          VALUES (@openLibraryId, @title, @author, @coverUrl, @publishedYear, @language)
+
+        OUTPUT inserted.Id AS bookId;
+      `);
+
+    return res.json({ bookId: result.recordset[0].bookId });
+
+  } catch (err) {
+    console.error("addOrGet error:", err);
+
+    // dacă ai UNIQUE index și totuși se lovește de concurență:
+    if (err?.number === 2627 || err?.number === 2601) {
+      try {
+        const pool = await getConnection();
+        const existing = await pool.request()
+          .input("openLibraryId", String(req.body.openLibraryId).replace(/^\/works\//, "").trim())
+          .query(`SELECT Id AS bookId FROM Books WHERE OpenLibraryId = @openLibraryId`);
+        if (existing.recordset.length > 0) {
+          return res.json({ bookId: existing.recordset[0].bookId });
+        }
+      } catch (e2) {
+        console.error("duplicate recover failed:", e2);
+      }
+    }
+
+    return res.status(500).json({ error: "Failed to add/get book" });
+  }
 });
 
 
 
-// endpoint --> carte cu detalii
 app.get("/books/:id", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -217,11 +307,9 @@ app.get("/books/:id", async (req, res) => {
 });
 
 
-///// ENDPOINTURI USERBOOKS
-
-
-
-// endpoint --> carte cu detalii
+// =================================================================================================
+//                                  ENDPOINTURI USERBOOKS
+// =================================================================================================
 app.get("/userbooks/details/:userId/:bookId", async (req, res) => {
     try {
         const pool = await getConnection();
@@ -244,9 +332,6 @@ app.get("/userbooks/details/:userId/:bookId", async (req, res) => {
         res.status(500).json({ error: "Failed to fetch book" });
     }
 });
-
-
-
 
 
 // Leagă userul de carte → adaugă în biblioteca lui
@@ -297,6 +382,7 @@ app.post("/userbooks/add", async (req, res) => {
         res.status(500).json({ error: "Failed to add book to user library" });
     }
 });
+
 
 app.post("/userbooks/remove", async (req, res) => {
     try {
@@ -373,6 +459,7 @@ app.put("/userbooks/update", async (req, res) => {
 
 });
 
+
 // Biblioteca unui user
 app.get("/userbooks/:userId", async (req, res) => {
     try {
@@ -396,14 +483,42 @@ app.get("/userbooks/:userId", async (req, res) => {
 });
 
 
-//GROUPS:
-import { createGroup, getUserGroups, sendMessage, getMessages,
-    searchGroups, joinGroup, getGroupRequests, handleRequest,
-    getGroupMembers, leaveGroup, removeMember, deleteGroup
- } from "./groupController.js";
+// Biblioteca unui user accesat din grup
+app.get("/users/:userId/public-books", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const status = req.query.status || "ALL";
 
+    const pool = await getConnection();
+    const result = await pool.request()
+      .input("userId", sql.Int, userId)
+      .input("status", sql.NVarChar, status)
+      .query(`
+        SELECT
+          B.Id AS bookId,
+          B.Title AS title,
+          B.Author AS author,
+          UB.Status AS status
+        FROM UserBooks UB
+        JOIN Books B ON UB.BookId = B.Id
+        WHERE UB.UserId = @userId
+          AND UB.Privacy = 'public'
+          AND (@status = 'ALL' OR UB.Status = @status)
+        ORDER BY ISNULL(UB.UpdatedAt, UB.AddedAt) DESC
+      `);
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch public books" });
+  }
+});
+
+// =================================================================================================
+//                                  ENDPOINTURI GROUPS
+// =================================================================================================
 // 1. Creeaza grup
-app.post("/groups/create", createGroup);    
+app.post("/groups/create", createGroup);
 // 2. Vezi grupurile mele
 app.get("/groups/user/:userId", getUserGroups);
 // 3. Trimite mesaj
@@ -435,14 +550,26 @@ app.post("/groups/remove", removeMember);
 // Sterge grup (Delete)
 app.delete("/groups/:groupId", deleteGroup);
 
+// =================================================================================================
+//                                  ENDPOINTURI AI
+// =================================================================================================
+app.post("/ai/summary", generateBookSummary);
 
 
+// =================================================================================================
+//                                  ENDPOINTURI RECOMMANDATIONS
+// =================================================================================================
+app.get("/recommendations/weekly", verifyToken, getWeeklyRecommendations);
 
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+}); //Pentru render
+
+
+// --> ce era inainte:
 // const PORT = 3000;
 // app.listen(PORT, () => {
 //     console.log(`Bookify backend running on http://localhost:${PORT}`);
 // });
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});//Pentru render

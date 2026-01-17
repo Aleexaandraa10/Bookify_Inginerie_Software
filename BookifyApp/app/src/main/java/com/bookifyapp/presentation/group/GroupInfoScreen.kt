@@ -1,5 +1,7 @@
 package com.bookifyapp.presentation.group
 
+import android.R
+import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 import androidx.compose.foundation.layout.*
@@ -16,7 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.bookifyapp.data.remote.dto.GroupMemberDto
+import com.bookifyapp.data.dto.groups.GroupMemberDto
+import androidx.compose.foundation.clickable
+import com.bookifyapp.presentation.ui.theme.BlackCherry
+import com.bookifyapp.presentation.ui.theme.PowderBlush
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,6 +31,7 @@ fun GroupInfoScreen(
     adminId: Int, // Primim Admin ID ca sa stim ce drepturi avem
     onBack: () -> Unit,
     onLeftGroup: () -> Unit,
+    onMemberClick: (Int) -> Unit,
     viewModel: ChatViewModel = hiltViewModel()
 ) {
     val members by viewModel.groupMembers.collectAsState()
@@ -37,7 +44,9 @@ fun GroupInfoScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Group Info") },
+                title = { Text(text = "Group Info",
+                    style = MaterialTheme.typography.titleMedium)},
+                windowInsets = WindowInsets(0.dp),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -48,14 +57,14 @@ fun GroupInfoScreen(
     ) { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
+                .padding(padding)
         ) {
             Text(
                 text = "Members (${members.size})",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimary
             )
 
             // Lista Membri
@@ -67,6 +76,12 @@ fun GroupInfoScreen(
                         isAdminView = (currentUserId == adminId),
                         // Nu poti sa te stergi pe tine insuti
                         isSelf = (member.userId == currentUserId),
+                        onClick = {
+                            // dacă nu ești tu, mergi pe profilul lui
+                            if (member.userId != currentUserId) {
+                                onMemberClick(member.userId)
+                            }
+                        },
                         onKick = {
                             viewModel.removeMember(groupId, member.userId)
                         }
@@ -105,12 +120,15 @@ fun GroupInfoScreen(
                     onClick = {
                         viewModel.deleteGroup(groupId) { onLeftGroup() }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = PowderBlush,
+                        contentColor = BlackCherry
+                    ),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Delete Group (Admin)")
+                    Text("Delete Group")
                 }
             }
         }
@@ -122,11 +140,18 @@ fun MemberItem(
     member: GroupMemberDto,
     isAdminView: Boolean,
     isSelf: Boolean,
+    onClick: () -> Unit,
     onKick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .clickable(enabled = !isSelf) { onClick() },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.onPrimary
+        ),
     ) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -134,20 +159,13 @@ fun MemberItem(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                // 1. USERNAME (Daca exista, il afisam cu @, altfel fallback)
+                // USERNAME (Daca exista, il afisam cu @, altfel fallback)
                 val displayName = if (!member.username.isNullOrEmpty()) "@${member.username}" else "NoUsername"
                 Text(
                     text = displayName,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                // 2. EMAIL (Afisat dedesubt, gri)
-                Text(
-                    text = member.email,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 if (isSelf) {
@@ -158,7 +176,7 @@ fun MemberItem(
             // Buton Kick (Doar pentru Admin, nu pe sine)
             if (isAdminView && !isSelf) {
                 IconButton(onClick = onKick) {
-                    Icon(Icons.Default.Delete, contentDescription = "Kick Member", tint = Color.Red)
+                    Icon(Icons.Default.Delete, contentDescription = "Kick Member", tint = Color.Black)
                 }
             }
         }
