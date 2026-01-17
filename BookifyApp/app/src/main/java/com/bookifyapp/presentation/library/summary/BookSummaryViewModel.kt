@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.summary
+package com.bookifyapp.presentation.library.summary
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

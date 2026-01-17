@@ -1,5 +1,7 @@
 package com.bookifyapp.presentation.group
 
+import android.R
+import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 import androidx.compose.foundation.layout.*
@@ -42,7 +44,9 @@ fun GroupInfoScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Group Info") },
+                title = { Text(text = "Group Info",
+                    style = MaterialTheme.typography.titleMedium)},
+                windowInsets = WindowInsets(0.dp),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -53,14 +57,14 @@ fun GroupInfoScreen(
     ) { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
+                .padding(padding)
         ) {
             Text(
                 text = "Members (${members.size})",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimary
             )
 
             // Lista Membri
@@ -143,7 +147,11 @@ fun MemberItem(
         modifier = Modifier.fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp)
                             .clickable(enabled = !isSelf) { onClick() },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.onPrimary
+        ),
     ) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -151,20 +159,13 @@ fun MemberItem(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                // 1. USERNAME (Daca exista, il afisam cu @, altfel fallback)
+                // USERNAME (Daca exista, il afisam cu @, altfel fallback)
                 val displayName = if (!member.username.isNullOrEmpty()) "@${member.username}" else "NoUsername"
                 Text(
                     text = displayName,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                // 2. EMAIL (Afisat dedesubt, gri)
-                Text(
-                    text = member.email,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 if (isSelf) {

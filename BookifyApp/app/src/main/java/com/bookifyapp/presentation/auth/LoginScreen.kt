@@ -1,9 +1,12 @@
 package com.bookifyapp.presentation.auth
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -47,55 +50,63 @@ fun LoginScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.surface)
+        .imePadding()
+        .verticalScroll(rememberScrollState())
+    ){
 
         Header()
 
-        /* ---------- CARD + CONTENT ---------- */
-        BookifyScreen { ui ->
+            /* ---------- CARD + CONTENT ---------- */
+            BookifyScreen(
+                modifier = Modifier.fillMaxSize()
+            ) { ui ->
 
-            Text(
-                text = "Welcome back!",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+                Text(
+                    text = "Welcome back!",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
 
-            ui.TextField(
-                value = username,
-                onValueChange = { username = it },
-                label = "Email"
-            )
+                ui.TextField2(
+                    value = username,
+                    onValueChange = { username = it },
+                    placeholder = "Email"
+                )
 
-            Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
 
-            ui.TextField(
-                value = password,
-                onValueChange = { password = it },
-                label = "Password",
-                isPassword = true
-            )
+                ui.TextField2(
+                    value = password,
+                    onValueChange = { password = it },
+                    placeholder = "Password",
+                    isPassword = true
+                )
 
-            Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(24.dp))
 
-            Button(
-                onClick = { viewModel.login(username, password) },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text("Login")
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                text = "Don't have an account?",
-                modifier = Modifier.clickable {
-                    navController.navigate(Screen.Register.route)
+                Button(
+                    onClick = { viewModel.login(username, password) },
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Login")
                 }
-            )
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = "Go to Register",
+                    modifier = Modifier.clickable {
+                        navController.navigate(Screen.Register.route)
+                    }
+                )
+
         }
     }
 }

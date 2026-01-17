@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.summary
+package com.bookifyapp.presentation.library.summary
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -56,8 +56,8 @@ fun BookSummaryScreen(
 
         Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
+                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
 

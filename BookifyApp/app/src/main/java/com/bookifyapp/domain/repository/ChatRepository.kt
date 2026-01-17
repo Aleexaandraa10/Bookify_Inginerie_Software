@@ -14,6 +14,8 @@ interface ChatRepository {
 
     suspend fun sendMessage(groupId: Int, userId: Int, content: String): Boolean
 
+    suspend fun deleteMessage(messageId: Int): Boolean
+
     suspend fun getMessages(groupId: Int): List<Message>
 
     suspend fun searchGroups(query: String, userId: Int): List<GroupSearchDto>

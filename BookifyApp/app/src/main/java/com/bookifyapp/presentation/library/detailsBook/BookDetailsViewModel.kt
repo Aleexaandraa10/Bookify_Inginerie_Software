@@ -1,7 +1,8 @@
-package com.bookifyapp.presentation.profile.detailsBook
+package com.bookifyapp.presentation.library.detailsBook
 
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -22,7 +23,7 @@ import javax.inject.Inject
 class BookDetailsViewModel @Inject constructor(
     private val backendApi: BackendApi,
     private val userPrefs: UserPreferences,
-    private val savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle
 ): ViewModel() {
 
 
@@ -34,10 +35,11 @@ class BookDetailsViewModel @Inject constructor(
 
     var title = ""
     var author = ""
+    var coverUrl = ""
     var status by mutableStateOf("")
-    var rating by mutableStateOf(1)
+    var rating by mutableIntStateOf(1)
     var notes by mutableStateOf("")
-    var currentPage by mutableStateOf(1)
+    var currentPage by mutableIntStateOf(1)
     var privacy by mutableStateOf("")
 
     var editMode by mutableStateOf(false)
@@ -133,6 +135,7 @@ class BookDetailsViewModel @Inject constructor(
 
                 title = book.title ?: ""
                 author = book.author ?: ""
+                coverUrl = book.coverUrl ?: ""
                 status = userBook.userBooks.status
                 rating = userBook.userBooks.rating ?: 1
                 notes = userBook.userBooks.notes ?: ""

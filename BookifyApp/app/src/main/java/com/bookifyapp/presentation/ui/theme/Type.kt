@@ -25,8 +25,8 @@ val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Normal,
-        fontSize = 20.sp,
-        lineHeight = 24.sp,
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
         letterSpacing = 0.5.sp
     ),
 
@@ -34,29 +34,29 @@ val Typography = Typography(
     bodyMedium = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
+        fontSize = 17.sp,
         lineHeight = 20.sp
     ),
 
     bodySmall = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = 13.sp,
         lineHeight = 15.sp
     ),
 
     titleLarge = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Bold,
-        fontSize = 40.sp,
-        lineHeight = 52.sp
+        fontSize = 30.sp,
+        lineHeight = 40.sp
     ),
 
     /* 🔹 Big titles (Register / Login title) */
     titleMedium = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Bold,
-        fontSize = 25.sp,
+        fontSize = 20.sp,
         lineHeight = 30.sp
     ),
 
@@ -64,7 +64,7 @@ val Typography = Typography(
     titleSmall = TextStyle(
         fontFamily = Lilex,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
+        fontSize = 18.sp,
         lineHeight = 20.sp
     ),
 

@@ -10,6 +10,7 @@ sealed class Screen(val route: String) {
     object Home: Screen("home_screen")
     object Settings: Screen("settings_screen")
     object Profile: Screen("profile_screen")
+    object Library: Screen("library_screen")
     object EditProfile : Screen("edit_profile_screen")
 
     // Vizualizare profil membru

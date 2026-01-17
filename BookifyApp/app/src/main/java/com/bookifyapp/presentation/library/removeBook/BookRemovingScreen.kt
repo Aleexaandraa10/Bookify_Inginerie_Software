@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.removeBook
+package com.bookifyapp.presentation.library.removeBook
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*

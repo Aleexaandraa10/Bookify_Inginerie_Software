@@ -44,15 +44,6 @@ fun BookifyDropdown(
         TextButton(
             onClick = { expanded = true },
             modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                    shape = RoundedCornerShape(16.dp)
-                )
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                    shape = RoundedCornerShape(16.dp)
-                )
                 .padding(horizontal = 12.dp)
         ) {
 

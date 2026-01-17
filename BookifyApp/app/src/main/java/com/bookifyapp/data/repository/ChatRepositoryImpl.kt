@@ -56,6 +56,17 @@ class ChatRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun deleteMessage(messageId: Int): Boolean {
+        return try {
+            api.deleteMessage(messageId)
+            true
+        } catch (e: Exception) {
+            Log.e("ChatRepo", "Error deleteMessage", e)
+            false
+        }
+    }
+
+
     override suspend fun getMessages(groupId: Int): List<Message> {
         return try {
             val dtos = api.getMessages(groupId)

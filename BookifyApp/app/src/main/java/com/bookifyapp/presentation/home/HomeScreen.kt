@@ -25,7 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.bookifyapp.domain.model.RecommendedBook
-import com.bookifyapp.presentation.profile.addBook.BookAddingViewModel
+import com.bookifyapp.presentation.library.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.ui.theme.Black
 import com.bookifyapp.presentation.ui.theme.BlackCherry
 import com.bookifyapp.presentation.ui.theme.OldLace

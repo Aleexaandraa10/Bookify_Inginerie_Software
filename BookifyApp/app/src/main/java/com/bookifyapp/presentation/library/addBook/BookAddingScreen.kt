@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.addBook
+package com.bookifyapp.presentation.library.addBook
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,16 +12,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.bookifyapp.domain.model.Book
-import com.bookifyapp.presentation.profile.ProfileViewModel
 import kotlinx.coroutines.launch
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import coil.compose.AsyncImage
+import com.bookifyapp.presentation.library.LibraryViewModel
 
 @Composable
 fun BookSearchScreen(
     navController: NavHostController,
-    profileViewModel: ProfileViewModel,
+    libraryViewModel: LibraryViewModel,
     bookAddingViewModel: BookAddingViewModel
 ) {
     val context = LocalContext.current
@@ -120,7 +124,7 @@ fun BookSearchScreen(
                                 .makeText(context, msg, Toast.LENGTH_SHORT)
                                 .show()
 
-                            profileViewModel.refreshBooks()
+                            libraryViewModel.refreshBooks()
                             navController.popBackStack()
                         }
                     }
@@ -143,17 +147,45 @@ fun BookItem(book: Book, onClick: () -> Unit) {
             containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = book.authorName.joinToString(", "),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding( 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+
+        ) {
+            if (!book.coverUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = book.coverUrl,
+                    contentDescription = book.title,
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 56.dp),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 56.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = book.authorName.joinToString(", "),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                }
+            }
     }
 }
+
 

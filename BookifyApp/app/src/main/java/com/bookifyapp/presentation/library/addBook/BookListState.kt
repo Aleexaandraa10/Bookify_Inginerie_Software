@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.addBook
+package com.bookifyapp.presentation.library.addBook
 
 import com.bookifyapp.domain.model.Book
 

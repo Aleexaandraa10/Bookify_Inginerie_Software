@@ -1,23 +1,21 @@
 package com.bookifyapp.presentation.group
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Notifications // 🔔 Iconita Admin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.bookifyapp.domain.model.Group
+import com.bookifyapp.presentation.components.GroupItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +33,7 @@ fun GroupsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("My Groups", style = MaterialTheme.typography.titleMedium) },
+                windowInsets = WindowInsets(0.dp),
                 actions = {
                     // Buton 1: Cautare
                     IconButton(onClick = { onSearchClick() }) {
@@ -57,9 +56,15 @@ fun GroupsScreen(
         },
         floatingActionButton = {
             if (currentUserId != null) {
-                FloatingActionButton(onClick = { showCreateDialog = true }) {
+                FloatingActionButton(
+                    onClick = { showCreateDialog = true },
+                    containerColor = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = Color.White,
+                    shape = CircleShape
+                ) {
                     Icon(Icons.Default.Add, contentDescription = "Create group")
                 }
+
             }
         }
     ) { padding ->
@@ -77,7 +82,7 @@ fun GroupsScreen(
                             group = group,
                             currentUserId = currentUserId ?: 0,
                             onClick = { onGroupClick(group.id, group.adminId) },
-                            onAdminClick = { onRequestsClick(group.id, ) },
+                            onAdminClick = { onRequestsClick(group.id) },
                         )
                     }
                 }
@@ -96,44 +101,7 @@ fun GroupsScreen(
     }
 }
 
-@Composable
-fun GroupItem(
-    group: Group,
-    currentUserId: Int,
-    onClick: () -> Unit,
-    onAdminClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(4.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = group.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "Topic: ${group.topic}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            }
 
-            // LOGICA DE ADMIN: Apare clopotelul doar daca esti Admin
-            if (group.adminId == currentUserId) {
-                IconButton(onClick = { onAdminClick() }) {
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Manage Requests",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-    }
-}
 
 
 @Composable
@@ -159,7 +127,13 @@ fun CreateGroupDialog(onDismiss: () -> Unit, onCreate: (String, String) -> Unit)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        }
+            TextButton(onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) { Text("Cancel") }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RectangleShape
     )
 }

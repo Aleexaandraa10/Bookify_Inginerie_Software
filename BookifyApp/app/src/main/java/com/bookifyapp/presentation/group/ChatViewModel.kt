@@ -17,6 +17,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -86,6 +87,15 @@ class ChatViewModel @Inject constructor(
             val success = repository.sendMessage(groupId, userId, content)
             if (success) {
                 loadMessages(groupId)
+            }
+        }
+    }
+
+    fun deleteMessage(messageId: Int) {
+        viewModelScope.launch {
+            val success = repository.deleteMessage(messageId)
+            if (success) {
+                _messages.update { list -> list.filterNot { it.id == messageId } }
             }
         }
     }

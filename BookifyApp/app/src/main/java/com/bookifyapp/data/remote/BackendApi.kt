@@ -22,7 +22,9 @@ import com.bookifyapp.data.dto.userbooks.PublicUserDto
 import com.bookifyapp.data.dto.summary.SummaryRequestDto
 import com.bookifyapp.data.dto.summary.SummaryResponseDto
 import com.squareup.moshi.JsonClass
+import retrofit2.Response
 import retrofit2.http.DELETE
+import retrofit2.http.HTTP
 import retrofit2.http.Query
 
 data class InitUserRequest(
@@ -299,7 +301,14 @@ interface BackendApi {
         @Body body: SendMessageRequest
     ): MessageResponse
 
-    // 4. Ia mesajele dintr-un grup
+    // 4. Sterge un mesaj
+    // Node.js: app.get("/groups/message/:messageId", ...)
+    @DELETE("groups/message/{messageId}")
+    suspend fun deleteMessage(
+        @Path("messageId") messageId: Int
+    ): MessageResponse
+
+    // 5. Ia mesajele dintr-un grup
     // Node.js: app.get("/groups/:groupId/messages", ...)
     @GET("groups/{groupId}/messages")
     suspend fun getMessages(

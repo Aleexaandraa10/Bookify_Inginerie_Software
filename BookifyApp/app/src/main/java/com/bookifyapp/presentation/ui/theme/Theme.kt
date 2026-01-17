@@ -11,9 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PowderBlush,
-    onPrimary = BlackCherry,
-    secondary = SmokyRose,
+    primary = BlackCherry,
+    onPrimary = PowderBlush,
+    secondary = Black,
     background = Black,
     surface = BlackCherry,
     onBackground = OldLace,

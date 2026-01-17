@@ -88,7 +88,7 @@ class PublicProfileViewModel @Inject constructor(
             try {
                 myUserId?.let { id ->
                     val myBooks = backendApi.getUserBooks(id)
-                    myBookIds = myBooks.mapNotNull { it.bookId }.toSet()
+                    myBookIds = myBooks.map { it.bookId }.toSet()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()

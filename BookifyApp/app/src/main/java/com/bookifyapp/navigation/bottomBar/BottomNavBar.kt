@@ -39,8 +39,9 @@ import androidx.compose.ui.geometry.Offset
 fun BottomNavBar(navController: NavHostController) {
     val screens = listOf(
         BottomBarItem.Home,
-        BottomBarItem.Profile,
+        BottomBarItem.Library,
         BottomBarItem.Groups,
+        BottomBarItem.Profile,
         BottomBarItem.Settings,
     )
     val navBackStackEntry by navController.currentBackStackEntryAsState()

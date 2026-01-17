@@ -7,5 +7,6 @@ data class PublicBookDto(
     val bookId: Int,
     val title: String,
     val author: String?,
+    val coverUrl: String?,
     val status: String
 )

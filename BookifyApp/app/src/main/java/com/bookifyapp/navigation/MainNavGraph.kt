@@ -13,20 +13,22 @@ import com.bookifyapp.presentation.home.HomeScreen
 import com.bookifyapp.presentation.SettingsScreen
 import com.bookifyapp.presentation.profile.ProfileScreen
 import com.bookifyapp.presentation.profile.ProfileViewModel
-import com.bookifyapp.presentation.profile.addBook.BookAddingViewModel
-import com.bookifyapp.presentation.profile.addBook.BookSearchScreen
-import com.bookifyapp.presentation.profile.detailsBook.BookDetailsScreen
+import com.bookifyapp.presentation.library.addBook.BookAddingViewModel
+import com.bookifyapp.presentation.library.addBook.BookSearchScreen
+import com.bookifyapp.presentation.library.detailsBook.BookDetailsScreen
 import com.bookifyapp.presentation.profile.edit.EditProfileScreen
 import com.bookifyapp.navigation.bottomBar.BottomBarItem
 import com.google.firebase.auth.FirebaseAuth
-import com.bookifyapp.presentation.profile.removeBook.BookRemovingScreen
-import com.bookifyapp.presentation.profile.removeBook.BookRemovingViewModel
+import com.bookifyapp.presentation.library.removeBook.BookRemovingScreen
+import com.bookifyapp.presentation.library.removeBook.BookRemovingViewModel
 import com.bookifyapp.presentation.group.GroupsScreen
 import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
-import com.bookifyapp.presentation.profile.summary.BookSummaryScreen
+import com.bookifyapp.presentation.library.LibraryScreen
+import com.bookifyapp.presentation.library.LibraryViewModel
+import com.bookifyapp.presentation.library.summary.BookSummaryScreen
 import com.bookifyapp.presentation.profile.public_profile.PublicProfileScreen
 
 @Composable
@@ -37,7 +39,7 @@ fun MainNavGraph(
 
     val profileViewModel: ProfileViewModel = hiltViewModel() // ViewModel specific Profile
     val bookAddingViewModel: BookAddingViewModel = hiltViewModel() // ViewModel specific BookSearch
-
+    val libraryViewModel: LibraryViewModel = hiltViewModel()
 
 
     NavHost(
@@ -143,12 +145,17 @@ fun MainNavGraph(
 
 
         composable(route = BottomBarItem.Profile.route) {
-
-            // De fiecare dată când intrăm pe Profile → Reîncarcă lista din server
             LaunchedEffect(Unit) {
-                profileViewModel.refreshBooks()
+                profileViewModel.refreshBooksAndGroups()
             }
+
             ProfileScreen(
+                onGroupClick = { groupId, adminId ->
+                    bottomNavController.navigate(Screen.Chat.createRoute(groupId, adminId))
+                },
+                onRequestsClick = { groupId ->
+                    bottomNavController.navigate(Screen.GroupRequests.createRoute(groupId))
+                },
                 navController = bottomNavController,
                 viewModel = profileViewModel
             )
@@ -161,6 +168,18 @@ fun MainNavGraph(
                 profileViewModel = profileViewModel   // ← trimitem același VM
             )
         }
+
+        composable(route = Screen.Library.route) {
+            LaunchedEffect(Unit) {
+                libraryViewModel.refreshBooks()
+            }
+
+            LibraryScreen(
+                navController = bottomNavController,
+                viewModel = libraryViewModel
+            )
+        }
+
 
         composable(route = BottomBarItem.Settings.route){
             SettingsScreen(
@@ -176,7 +195,7 @@ fun MainNavGraph(
         composable(route = Screen.BookSearch.route){
             BookSearchScreen(
                 navController = bottomNavController,
-                profileViewModel = profileViewModel,
+                libraryViewModel = libraryViewModel,
                 bookAddingViewModel = bookAddingViewModel
             )
         }
@@ -226,6 +245,7 @@ fun MainNavGraph(
             val currentUserId = profileViewModel.sqlUserId ?: return@composable
 
             PublicProfileScreen(
+                navController = bottomNavController,
                 userId = userId,
                 currentUserId = currentUserId,
                 onBack = { bottomNavController.popBackStack() }

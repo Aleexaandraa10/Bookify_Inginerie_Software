@@ -1,4 +1,4 @@
-package com.bookifyapp.presentation.profile.detailsBook
+package com.bookifyapp.presentation.library.detailsBook
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,16 +40,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.bookifyapp.presentation.components.Header
 import com.bookifyapp.presentation.profile.edit.components.BookifyDropdown
+import com.bookifyapp.presentation.ui.theme.BlackCherry
+import com.bookifyapp.presentation.ui.theme.PowderBlush
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +97,6 @@ fun BookDetailsScreen(
     Scaffold { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -117,7 +125,7 @@ fun BookDetailsScreen(
                     )
                 }
 
-                Spacer(Modifier.width(80.dp))
+                Spacer(Modifier.width(65.dp))
 
                 Text(
                     text = "Book details",
@@ -158,11 +166,24 @@ fun BookDetailsScreen(
                 }
             }
 
-            Header()
+            Box (contentAlignment = Alignment.Center){
 
-            // -----------------------
-            // TITLE + AUTHOR
-            // -----------------------
+                Header()
+
+                Column(
+                    modifier = Modifier
+                        .padding(bottom = 70.dp)
+                        .offset(y = 70.dp)
+                ) {
+                    CoverPhoto(
+                        coverUrl = viewModel.coverUrl,
+                        title = viewModel.title,
+                        modifier = Modifier.shadow(10.dp)
+                    )
+                }
+            }
+
+
             Text(
                 text = viewModel.title,
                 style = MaterialTheme.typography.bodyLarge,
@@ -345,3 +366,31 @@ fun BookDetailsScreen(
         }
     }
 }
+
+@Composable
+fun CoverPhoto(
+    coverUrl: String,
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    if (coverUrl.isNotBlank()) {
+        AsyncImage(
+            model = coverUrl,
+            contentDescription = title,
+            modifier = modifier
+                .size(width = 130.dp, height = 200.dp),
+            contentScale = ContentScale.Crop
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .size(width = 72.dp, height = 100.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(PowderBlush),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No cover", fontSize = 10.sp, color = BlackCherry)
+        }
+    }
+}
+
