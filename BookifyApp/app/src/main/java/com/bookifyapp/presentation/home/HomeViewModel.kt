@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.remote.BackendApi
+import com.bookifyapp.domain.usecase.GetTopRatedBooksUseCase
 import com.bookifyapp.domain.usecase.GetWeeklyRecommendationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 class HomeViewModel @Inject constructor(
     private val backendApi: BackendApi,
     private val userPrefs: UserPreferences,
-    private val getWeeklyRecommendationsUseCase: GetWeeklyRecommendationsUseCase
+    private val getWeeklyRecommendationsUseCase: GetWeeklyRecommendationsUseCase,
+    private val getTopRatedBooksUseCase: GetTopRatedBooksUseCase
 ) : ViewModel() {
 
     var state by mutableStateOf(HomeState())
@@ -35,6 +37,7 @@ class HomeViewModel @Inject constructor(
     fun refreshAll() {
         refreshUser()
         refreshRecommendations()
+        refreshTopRatedBooks()
     }
 
     fun refreshUser() {
@@ -85,5 +88,33 @@ class HomeViewModel @Inject constructor(
 
     fun onRecommendationAddFailed(message: String = "Failed to add the book") {
         snackbarChannel.trySend(message)
+    }
+
+
+    fun refreshTopRatedBooks(limit: Int = 5) {
+        viewModelScope.launch {
+            state = state.copy(topRatedLoading = true, topRatedError = null)
+
+            try {
+                val items = getTopRatedBooksUseCase(limit = limit)
+                state = state.copy(
+                    topRatedLoading = false,
+                    topRatedBooks = items
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                state = state.copy(
+                    topRatedLoading = false,
+                    topRatedError = "Failed to load top-rated books"
+                )
+            }
+        }
+    }
+
+    fun onTopRatedAdded(addedBookId: Int) {
+        state = state.copy(
+            topRatedBooks = state.topRatedBooks.filterNot { it.bookId == addedBookId }
+        )
+        snackbarChannel.trySend("Book added successfully")
     }
 }

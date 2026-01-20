@@ -8,7 +8,7 @@ import { createGroup, getUserGroups, sendMessage, getMessages,
     getGroupMembers, leaveGroup, removeMember, deleteGroup
  } from "./groupController.js";
 import { generateBookSummary } from "./aiController.js";
-import { getWeeklyRecommendations } from "./recommendationController.js";
+import { getWeeklyRecommendations, getTopRatedBooks } from "./recommendationController.js";
 
 
 const app = express();
@@ -561,6 +561,7 @@ app.post("/ai/summary", generateBookSummary);
 // =================================================================================================
 app.get("/recommendations/weekly", verifyToken, getWeeklyRecommendations);
 
+app.get("/recommendations/top-rated", verifyToken, getTopRatedBooks);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

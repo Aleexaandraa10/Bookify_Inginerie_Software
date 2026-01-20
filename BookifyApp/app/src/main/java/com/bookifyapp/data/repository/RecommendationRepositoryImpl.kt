@@ -2,6 +2,7 @@ package com.bookifyapp.data.repository
 
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.domain.model.RecommendedBook
+import com.bookifyapp.domain.model.TopRatedBook
 import com.bookifyapp.domain.model.toUi
 import com.bookifyapp.domain.repository.RecommendationRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -37,6 +38,31 @@ class RecommendationRepositoryImpl @Inject constructor(
                 val resp2 = api.getWeeklyRecommendations(
                     token = refreshed,
                     groupId = groupId,
+                    limit = limit
+                )
+                return resp2.items.map { it.toUi() }
+            }
+            throw e
+        }
+    }
+
+
+    override suspend fun getTopRatedBooks(limit: Int): List<TopRatedBook> {
+        val token = getBearerToken(forceRefresh = false)
+
+        return try {
+            val resp = api.getTopRatedBooks(
+                token = token,
+                limit = limit
+            )
+            resp.items.map { it.toUi() }
+
+        } catch (e: HttpException) {
+            // dacă tokenul a expirat și backend-ul răspunde 401, încercăm o singură dată cu refresh
+            if (e.code() == 401) {
+                val refreshed = getBearerToken(forceRefresh = true)
+                val resp2 = api.getTopRatedBooks(
+                    token = refreshed,
                     limit = limit
                 )
                 return resp2.items.map { it.toUi() }
