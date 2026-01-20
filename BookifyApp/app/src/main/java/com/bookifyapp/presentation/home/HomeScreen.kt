@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.bookifyapp.domain.model.RecommendedBook
+import com.bookifyapp.domain.model.TopRatedBook
 import com.bookifyapp.presentation.library.addBook.BookAddingViewModel
 import com.bookifyapp.presentation.ui.theme.Black
 import com.bookifyapp.presentation.ui.theme.BlackCherry
@@ -96,6 +97,30 @@ fun HomeScreen(
                     scope.launch {
                         runCatching {
                             bookAddingViewModel.addRecommendedToLibrary(rec)
+                        }.onFailure {
+                            it.printStackTrace()
+                            viewModel.onRecommendationAddFailed()
+                        }
+                    }
+                }
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp))
+
+            TopRatedRecommendationsSection(
+                loading = state.topRatedLoading,
+                error = state.topRatedError,
+                books = state.topRatedBooks,
+                onRetry = viewModel::refreshTopRatedBooks,
+                onBookClick = onBookClick,
+                onAddClick = { rec ->
+                    // 1) scoate din listă + snackbar instant
+                    viewModel.onTopRatedAdded(rec.bookId)
+
+                    // 2) backend call async
+                    scope.launch {
+                        runCatching {
+                            bookAddingViewModel.addTopRatedBookToLibrary(rec)
                         }.onFailure {
                             it.printStackTrace()
                             viewModel.onRecommendationAddFailed()
@@ -329,6 +354,191 @@ private fun RecommendedBookRowItem(
                     color = Black
                 )
             }
+        }
+    }
+}
+
+
+
+@Composable
+fun TopRatedRecommendationsSection(
+    loading: Boolean,
+    error: String?,
+    books: List<TopRatedBook>,
+    onRetry: () -> Unit,
+    onBookClick: (Int) -> Unit,
+    onAddClick: (TopRatedBook) -> Unit
+){
+    Column {
+        Text(
+            text = "Top rated books",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Black
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        when {
+            loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            error != null -> {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = SoftBeige)
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(error, color = BlackCherry)
+                        Spacer(Modifier.height(10.dp))
+                        Button(onClick = onRetry) { Text("Retry") }
+                    }
+                }
+            }
+
+            books.isEmpty() -> {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = SoftBeige)
+                ) {
+                    Text(
+                        modifier = Modifier.padding(14.dp),
+                        text = "No top rated books yet.",
+                        color = Black
+                    )
+                }
+            }
+
+            else -> {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    books.forEach { book ->
+                        TopRatedBookRowItem(
+                            book = book,
+                            onClick = { onBookClick(book.bookId) },
+                            onAddClick = { onAddClick(book) },
+                            isInMyLibrary = book.isInMyLibrary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+@Composable
+private fun TopRatedBookRowItem(
+    book: TopRatedBook,
+    onClick: () -> Unit,
+    onAddClick: () -> Unit,
+    isInMyLibrary: Boolean
+) {
+    val buttonSize = 32.dp
+    val buttonPadding = 12.dp
+    val reservedEndSpace = buttonSize + buttonPadding * 2  // spațiu ca să nu intre textul sub buton
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = SoftBeige),
+        onClick = onClick
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp)
+        ) {
+
+            // conținutul principal (fără buton), cu spațiu rezervat în dreapta
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = reservedEndSpace),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                // cover
+                if (!book.coverUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = book.coverUrl,
+                        contentDescription = book.title,
+                        modifier = Modifier
+                            .size(width = 72.dp, height = 100.dp)
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 72.dp, height = 100.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(PowderBlush),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No cover", fontSize = 10.sp, color = BlackCherry)
+                    }
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = book.title,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Black,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    if (!book.author.isNullOrBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = book.author,
+                            fontSize = 12.sp,
+                            color = BlackCherry,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            if(!isInMyLibrary){
+                // butonul overlay în dreapta-jos
+                IconButton(
+                    onClick = onAddClick,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(buttonPadding)
+                        .size(buttonSize)
+                        .clip(CircleShape)
+                        .background(PowderBlush)
+                ) {
+                    Text(
+                        text = "+",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Black
+                    )
+                }
+            }
+
+
         }
     }
 }

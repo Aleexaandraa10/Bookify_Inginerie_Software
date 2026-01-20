@@ -16,6 +16,7 @@ import com.bookifyapp.data.dto.groups.JoinGroupRequest
 import com.bookifyapp.data.dto.groups.LeaveGroupRequest
 import com.bookifyapp.data.dto.groups.MessageDto
 import com.bookifyapp.data.dto.groups.RemoveMemberRequest
+import com.bookifyapp.data.dto.recommendations.TopRatedBooksResponseDto
 import com.bookifyapp.data.dto.recommendations.WeeklyRecommendationsResponseDto
 import com.bookifyapp.data.dto.userbooks.PublicBookDto
 import com.bookifyapp.data.dto.userbooks.PublicUserDto
@@ -368,4 +369,11 @@ interface BackendApi {
         @Query("groupId") groupId: Int? = null,
         @Query("limit") limit: Int = 10
     ): WeeklyRecommendationsResponseDto
+
+
+    @GET("recommendations/top-rated")
+    suspend fun getTopRatedBooks(
+        @Header("Authorization") token: String,
+        @Query("limit") limit: Int = 10
+    ): TopRatedBooksResponseDto
 }

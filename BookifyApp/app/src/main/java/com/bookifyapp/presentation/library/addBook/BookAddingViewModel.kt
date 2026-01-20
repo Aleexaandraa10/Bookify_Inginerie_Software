@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.bookifyapp.domain.model.RecommendedBook
+import com.bookifyapp.domain.model.TopRatedBook
 import kotlinx.coroutines.launch
 
 
@@ -87,6 +88,20 @@ class BookAddingViewModel @Inject constructor(
         }
     }
     fun addRecommendedToLibrary(rec: RecommendedBook) {
+        viewModelScope.launch {
+            val book = Book(
+                authorName = listOf(rec.author ?: "Unknown author"),
+                key = "/works/" + (rec.openLibraryId ?: "").removePrefix("/works/"),
+                title = rec.title,
+                coverUrl = rec.coverUrl
+            )
+
+            addBookToLibrary(book)
+        }
+    }
+
+
+    fun addTopRatedBookToLibrary(rec: TopRatedBook) {
         viewModelScope.launch {
             val book = Book(
                 authorName = listOf(rec.author ?: "Unknown author"),

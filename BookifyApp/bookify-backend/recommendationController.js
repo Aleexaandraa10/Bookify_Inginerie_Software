@@ -173,3 +173,88 @@ export const getWeeklyRecommendations = async (req, res) => {
   }
 };
 
+
+
+
+export const getTopRatedBooks = async (req, res) => {
+  try{
+
+    const firebaseUid = req.firebaseUid; // setat de verifyToken
+    const limit = Math.min(parseInt(req.query.limit || "5", 10), 30);
+
+    const pool = await getConnection();
+
+    // 1) FirebaseUid -> Users.Id
+    const userResult = await pool.request()
+      .input("firebaseUid", sql.NVarChar, firebaseUid)
+      .query(`SELECT TOP 1 Id FROM Users WHERE FirebaseUid = @firebaseUid`);
+
+    if (userResult.recordset.length === 0) {
+      return res.status(404).json({ error: "User not found in SQL" });
+    }
+
+    const userId = userResult.recordset[0].Id;
+
+    const recReq = pool.request()
+      .input("userId", sql.Int, userId)
+      .input("limit", sql.Int, limit);
+
+    const recs = await recReq.query(`
+      WITH GlobalRatings AS (
+        SELECT
+            ur.BookId,
+            AVG(CAST(ur.Rating AS FLOAT)) AS avgRating,
+            COUNT(ur.BookId) AS ratingCount
+        FROM UserBooks ur
+        WHERE ur.Rating IS NOT NULL AND ur.Rating > 0
+        GROUP BY ur.BookId
+      ),
+      myWorks AS (
+        SELECT DISTINCT b.OpenLibraryId
+        FROM UserBooks ub
+        JOIN Books b ON b.Id = ub.BookId
+        WHERE ub.UserId = @userId
+      )
+      SELECT TOP (@limit)
+        b.Id AS bookId,
+        b.OpenLibraryId AS openLibraryId,
+        b.Title AS title,
+        b.Author AS author,
+        b.CoverUrl AS coverUrl,
+        b.PublishedYear AS publishedYear,
+        b.Language AS language,
+        gr.avgRating AS score,
+        gr.ratingCount AS memberCount,
+        CASE WHEN mw.OpenLibraryId IS NULL THEN 0 ELSE 1 END AS isInMyLibrary
+      FROM GlobalRatings gr
+      JOIN Books b ON b.Id = gr.BookId
+      LEFT JOIN myWorks mw ON mw.OpenLibraryId = b.OpenLibraryId
+      ORDER BY gr.avgRating DESC, gr.ratingCount DESC;
+    `);
+
+    // 3) Maparea rezultatelor
+    const items = recs.recordset.map(row => ({
+      bookId: row.bookId,
+      openLibraryId: row.openLibraryId,
+      title: row.title,
+      author: row.author,
+      coverUrl: row.coverUrl,
+      publishedYear: row.publishedYear,
+      language: row.language,
+      score: Number(row.score).toFixed(2),
+      isInMyLibrary: row.isInMyLibrary === 1,
+
+      reason: "Global Top Rated"
+    }));
+
+    return res.json({
+      generatedAt: new Date().toISOString(),
+      items
+    });
+
+  } catch (err) {
+    console.error("weekly recommendations error:", err);
+    return res.status(500).json({ error: "Failed to generate recommendations" });
+  }
+};
+
