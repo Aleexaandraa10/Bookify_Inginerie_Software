@@ -308,3 +308,95 @@ export const deleteGroup = async (req, res) => {
         res.status(500).send(err.message);
     }
 };
+
+
+
+export const getGroupsLocations = async (req, res) => {
+
+    console.log("Fetching groups' locations...");
+
+    try {
+        const pool = await sql.connect();
+
+        console.log("Connected to database, executing query...");
+
+        const result = await pool.request()
+            .query(`
+                SELECT g.GroupName, g.Location.Lat AS Latitude, g.Location.Long AS Longitude
+                FROM Groups g
+                WHERE g.Location IS NOT NULL
+            `);
+
+        console.log("Query executed successfully, sending response...");
+
+        res.json(result.recordset);
+
+        console.log("Response sent.");
+
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+
+}
+
+
+export const updateGroupLocation = async (req, res) => {
+
+    const { groupId } = req.params;
+    const { userId, latitude, longitude } = req.body;
+
+    console.log(`Updating location for group ${groupId} by user ${userId} to (${latitude}, ${longitude})`);
+
+    try {
+
+        const pool = await sql.connect();
+
+        console.log("Connected to database, executing query...");
+
+        const isAdmin = await pool.request()
+            .input('GroupId', sql.Int, groupId)
+            .input('UserId', sql.Int, userId)
+            .query('SELECT COUNT(*) AS IsAdmin FROM Groups WHERE Id = @GroupId AND AdminUserId = @UserId');
+
+        if(isAdmin.recordset[0].IsAdmin === 0) {
+            return res.status(403).send("Only group admin can update location.");
+        }
+
+        await pool.request()
+            .input('GroupId', sql.Int, groupId)
+            .input('Latitude', sql.Float, latitude)
+            .input('Longitude', sql.Float, longitude)
+            .query(`
+                UPDATE Groups
+                SET Location = geography::Point(@Latitude, @Longitude, 4326)
+                WHERE Id = @GroupId
+            `);
+
+        res.json({ message: "Location updated successfully" });
+
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+
+};
+
+export const getGroupLocation = async (req, res) => {
+    const { groupId } = req.params;
+
+    try {
+        const pool = await sql.connect();
+        const result = await pool.request()
+            .input('GroupId', sql.Int, groupId)
+            .query(`
+                SELECT
+                    Location.Lat AS Latitude,
+                    Location.Long AS Longitude
+                FROM Groups
+                WHERE Id = @GroupId
+            `);
+
+        res.json(result.recordset[0]);
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+};

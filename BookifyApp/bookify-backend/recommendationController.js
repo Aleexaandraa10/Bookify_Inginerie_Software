@@ -253,8 +253,8 @@ export const getTopRatedBooks = async (req, res) => {
     });
 
   } catch (err) {
-    console.error("weekly recommendations error:", err);
-    return res.status(500).json({ error: "Failed to generate recommendations" });
+    console.error("top-rated books error:", err);
+    return res.status(500).json({ error: "Failed to generate top-rated books" });
   }
 };
 

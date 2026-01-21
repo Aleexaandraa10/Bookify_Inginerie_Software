@@ -5,7 +5,8 @@ import { verifyToken } from "./verifyToken.js";
 import sql from "mssql";
 import { createGroup, getUserGroups, sendMessage, getMessages,
     searchGroups, joinGroup, getGroupRequests, handleRequest,
-    getGroupMembers, leaveGroup, removeMember, deleteGroup
+    getGroupMembers, leaveGroup, removeMember, deleteGroup,
+    getGroupsLocations, getGroupLocation, updateGroupLocation
  } from "./groupController.js";
 import { generateBookSummary } from "./aiController.js";
 import { getWeeklyRecommendations, getTopRatedBooks } from "./recommendationController.js";
@@ -549,6 +550,18 @@ app.post("/groups/remove", removeMember);
 //12.
 // Sterge grup (Delete)
 app.delete("/groups/:groupId", deleteGroup);
+
+
+
+// =============================== Groups' locations
+
+app.get("/groups/locations", verifyToken, getGroupsLocations);
+
+app.get("/groups/:groupId/location", verifyToken, getGroupLocation);
+
+app.put("/groups/:groupId/update-location", verifyToken, updateGroupLocation);
+
+
 
 // =================================================================================================
 //                                  ENDPOINTURI AI
