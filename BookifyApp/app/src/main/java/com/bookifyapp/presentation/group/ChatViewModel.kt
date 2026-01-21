@@ -30,7 +30,6 @@ import javax.inject.Inject
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
     private val userPrefs: UserPreferences,
-    private val updateGroupLocationUseCase: UpdateGroupLocationUseCase,
     private val groupLocationUseCase: GetGroupLocationUseCase
 ) : ViewModel() {
 
@@ -48,9 +47,6 @@ class ChatViewModel @Inject constructor(
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages = _messages.asStateFlow()
-
-    private val _updateGroupLocationMessage = MutableStateFlow<String?>(null)
-    val updateGroupLocationMessage = _updateGroupLocationMessage
 
     init {
         viewModelScope.launch {
@@ -153,17 +149,6 @@ class ChatViewModel @Inject constructor(
     // --- ADMIN ---
     private val _pendingRequests = MutableStateFlow<List<GroupRequestDto>>(emptyList())
     val pendingRequests = _pendingRequests.asStateFlow()
-
-
-    fun updateGroupLocation(groupId: Int, userId: Int, latitude: Double, longitude: Double) {
-
-        viewModelScope.launch {
-           val message =  updateGroupLocationUseCase(groupId, userId, latitude, longitude)
-
-            _updateGroupLocationMessage.value = message
-        }
-
-    }
 
 
 

@@ -46,16 +46,9 @@ fun GroupInfoScreen(
 
     val context = LocalContext.current
 
-    val updateLocationMessage by viewModel.updateGroupLocationMessage.collectAsState()
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupMembers(groupId)
-    }
-
-    LaunchedEffect(updateLocationMessage) {
-        updateLocationMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
     }
 
     LaunchedEffect(Unit){
