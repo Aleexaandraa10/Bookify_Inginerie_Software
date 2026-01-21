@@ -515,6 +515,17 @@ private fun TopRatedBookRowItem(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    Spacer(Modifier.height(4.dp))
+
+                    Text(
+                        text = "Rating: ${book.score}/5",
+                        fontSize = 12.sp,
+                        color = BlackCherry,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
                 }
             }
 
