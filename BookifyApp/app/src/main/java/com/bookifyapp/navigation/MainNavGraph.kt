@@ -24,8 +24,10 @@ import com.bookifyapp.presentation.library.removeBook.BookRemovingViewModel
 import com.bookifyapp.presentation.group.GroupsScreen
 import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
+import com.bookifyapp.presentation.group.GroupOnMapScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
+import com.bookifyapp.presentation.group.seeAllGroupsOnMap.SeeAllGroupsOnMapScreen
 import com.bookifyapp.presentation.library.LibraryScreen
 import com.bookifyapp.presentation.library.LibraryViewModel
 import com.bookifyapp.presentation.library.summary.BookSummaryScreen
@@ -64,6 +66,9 @@ fun MainNavGraph(
                 },
                 onRequestsClick = { groupId ->
                     bottomNavController.navigate(Screen.GroupRequests.createRoute(groupId))
+                },
+                seeAllGroupsOnMap = {
+                    bottomNavController.navigate(Screen.SeeAllGroupsOnMap.route)
                 }
             )
         }
@@ -75,6 +80,14 @@ fun MainNavGraph(
                 onBack = { bottomNavController.popBackStack() }
             )
         }
+
+
+        composable(route = Screen.SeeAllGroupsOnMap.route){
+            SeeAllGroupsOnMapScreen(
+                onBack = { bottomNavController.popBackStack() }
+            )
+        }
+
 
         //1.B
         composable(
@@ -137,7 +150,41 @@ fun MainNavGraph(
                         launchSingleTop = true
                         restoreState = true
                     }
+                },
+                onClickViewGroupOnMap = { groupId, isGroupAdmin, latitude, longitude ->
+                    bottomNavController.navigate(Screen.GroupOnMap.createRoute(groupId, isGroupAdmin, latitude, longitude))
                 }
+            )
+        }
+
+
+
+        composable(
+            route = Screen.GroupOnMap.route,
+            arguments = listOf(
+                navArgument("groupId") { type = NavType.IntType },
+                navArgument("isGroupAdmin") { type = NavType.BoolType },
+                navArgument("latitude") {
+                    type = NavType.StringType
+                    nullable = true
+                },
+                navArgument("longitude") {
+                    type = NavType.StringType
+                    nullable = true
+                }
+            )
+        ){entry ->
+            val groupId = entry.arguments?.getInt("groupId") ?: 0
+            val isGroupAdmin = entry.arguments?.getBoolean("isGroupAdmin") ?: false
+            val latitude = entry.arguments?.getString("latitude")?.toDoubleOrNull()
+            val longitude = entry.arguments?.getString("longitude")?.toDoubleOrNull()
+
+            GroupOnMapScreen(
+                onBack = { bottomNavController.popBackStack() },
+                groupId = groupId,
+                isGroupAdmin = isGroupAdmin,
+                latitude = latitude,
+                longitude = longitude
             )
         }
 

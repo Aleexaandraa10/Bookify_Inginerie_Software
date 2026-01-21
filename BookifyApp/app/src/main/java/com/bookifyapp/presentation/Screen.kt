@@ -40,6 +40,10 @@ sealed class Screen(val route: String) {
 //    }
     object SearchGroups : Screen("search_groups_screen")
 
+
+    object SeeAllGroupsOnMap : Screen("see_all_groups_on_map_screen")
+
+
     object GroupRequests : Screen("group_requests/{groupId}") {
         fun createRoute(groupId: Int) = "group_requests/$groupId"
     }
@@ -54,6 +58,10 @@ sealed class Screen(val route: String) {
         fun createRoute(groupId: Int, adminId: Int) = "group_info/$groupId/$adminId"
     }
 
+
+    object GroupOnMap : Screen("group_on_map_screen/{groupId}/{isGroupAdmin}/{latitude}/{longitude}"){
+        fun createRoute(groupId: Int, isGroupAdmin: Boolean, latitude: Double?, longitude: Double?) = "group_on_map_screen/$groupId/$isGroupAdmin/$latitude/$longitude"
+    }
 
     // =============================================================================================
     //                                            AI

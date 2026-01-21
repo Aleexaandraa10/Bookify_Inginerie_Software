@@ -1,15 +1,19 @@
 package com.bookifyapp.presentation.group
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -23,7 +27,8 @@ fun GroupsScreen(
     onGroupClick: (Int, Int) -> Unit,
     onSearchClick: () -> Unit,
     onRequestsClick: (Int) -> Unit, //  Navigare spre Admin Panel
-    viewModel: ChatViewModel = hiltViewModel()
+    viewModel: ChatViewModel = hiltViewModel(),
+    seeAllGroupsOnMap: () -> Unit
 ) {
     val groups by viewModel.myGroups.collectAsState()
     val currentUserId = viewModel.currentUserId
@@ -84,6 +89,39 @@ fun GroupsScreen(
                             onClick = { onGroupClick(group.id, group.adminId) },
                             onAdminClick = { onRequestsClick(group.id) },
                         )
+                    }
+                }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp))
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clickable { seeAllGroupsOnMap() },
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                ),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ){
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "See all groups on map",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Search groups on map")
                     }
                 }
             }

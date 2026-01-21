@@ -1,6 +1,6 @@
 package com.bookifyapp.presentation.group
 
-import android.R
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
@@ -32,13 +32,21 @@ fun GroupInfoScreen(
     onBack: () -> Unit,
     onLeftGroup: () -> Unit,
     onMemberClick: (Int) -> Unit,
-    viewModel: ChatViewModel = hiltViewModel()
+    onClickViewGroupOnMap: (Int, Boolean, Double?, Double?) -> Unit,
+    viewModel: ChatViewModel = hiltViewModel(),
 ) {
     val members by viewModel.groupMembers.collectAsState()
     val currentUserId = viewModel.currentUserId
 
+    val groupLocation by viewModel.groupLocation.collectAsState()
+
+
     LaunchedEffect(groupId) {
         viewModel.loadGroupMembers(groupId)
+    }
+
+    LaunchedEffect(Unit){
+        viewModel.loadGroupLocation(groupId)
     }
 
     Scaffold(
@@ -60,6 +68,27 @@ fun GroupInfoScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+
+
+            Button(
+                onClick = {
+                    Log.d("GroupInfoScreen", "Ai apasta butonul")
+
+                    if(groupLocation == null){
+                        onClickViewGroupOnMap(groupId, currentUserId == adminId, null, null)
+                        Log.d("GroupInfoScreen", "GroupLocation: null")
+                    }
+                    else{
+                        onClickViewGroupOnMap(groupId, currentUserId == adminId, groupLocation?.latitude, groupLocation?.longitude)
+                        Log.d("GroupInfoScreen", "GroupLocation: ${groupLocation?.latitude} si ${groupLocation?.longitude}")
+                    }
+
+                }
+            ) {
+                Text("See Group's Location")
+            }
+
+
             Text(
                 text = "Members (${members.size})",
                 style = MaterialTheme.typography.titleSmall,

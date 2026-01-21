@@ -8,6 +8,7 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import com.bookifyapp.data.dto.groups.GroupDto
+import com.bookifyapp.data.dto.groups.GroupLocationDto
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import com.bookifyapp.data.dto.groups.GroupRequestDto
 import com.bookifyapp.data.dto.groups.GroupSearchDto
@@ -16,12 +17,15 @@ import com.bookifyapp.data.dto.groups.JoinGroupRequest
 import com.bookifyapp.data.dto.groups.LeaveGroupRequest
 import com.bookifyapp.data.dto.groups.MessageDto
 import com.bookifyapp.data.dto.groups.RemoveMemberRequest
+import com.bookifyapp.data.dto.groups.UpdateGroupLocationRequest
 import com.bookifyapp.data.dto.recommendations.TopRatedBooksResponseDto
 import com.bookifyapp.data.dto.recommendations.WeeklyRecommendationsResponseDto
 import com.bookifyapp.data.dto.userbooks.PublicBookDto
 import com.bookifyapp.data.dto.userbooks.PublicUserDto
 import com.bookifyapp.data.dto.summary.SummaryRequestDto
 import com.bookifyapp.data.dto.summary.SummaryResponseDto
+import com.bookifyapp.domain.model.GroupCoordinates
+import com.bookifyapp.presentation.group.seeAllGroupsOnMap.GroupLocation
 import com.squareup.moshi.JsonClass
 import retrofit2.Response
 import retrofit2.http.DELETE
@@ -348,6 +352,29 @@ interface BackendApi {
 
     @DELETE("groups/{groupId}")
     suspend fun deleteGroup(@Path("groupId") groupId: Int): MessageResponse
+
+
+
+
+    // =================== Groups Location On Map
+
+    @GET("groups/locations")
+    suspend fun getGroupsLocations(
+        @Header("Authorization") token: String,
+    ): List<GroupLocationDto>
+
+    @GET("groups/{groupId}/location")
+    suspend fun getGroupLocation(
+        @Path("groupId") groupId: Int,
+        @Header("Authorization") token: String
+    ): GroupCoordinates
+
+    @PUT("groups/{groupId}/update-location")
+    suspend fun updateGroupLocation(
+        @Path("groupId") groupId: Int,
+        @Header("Authorization") token: String,
+        @Body body: UpdateGroupLocationRequest
+    ): MessageResponse
 
 
     // =============================================================================================
