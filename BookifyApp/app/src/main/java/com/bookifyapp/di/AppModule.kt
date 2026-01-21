@@ -18,9 +18,11 @@ import javax.inject.Singleton
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.bookifyapp.common.UserPreferences
 import com.bookifyapp.data.repository.ChatRepositoryImpl
+import com.bookifyapp.data.repository.GroupRepositoryImpl
 import com.bookifyapp.data.repository.RecommendationRepositoryImpl
 import com.bookifyapp.data.repository.SummaryRepositoryImpl
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.repository.GroupRepository
 import com.bookifyapp.domain.repository.RecommendationRepository
 import com.bookifyapp.domain.repository.SummaryRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -33,7 +35,8 @@ object AppModule {
 
     private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
     //private const val BACKEND_BASE_URL = "http://10.0.2.2:3000/" // backend-ul vostru
-    private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    //private const val BACKEND_BASE_URL = "https://serverbookify.onrender.com/"//server-ul e pe render
+    private const val BACKEND_BASE_URL = "https://serverbookify-5y5w.onrender.com/" //server-ul e pe render
     //private const val BACKEND_BASE_URL = "https://serverbookify-trnr.onrender.com"
 
     @Provides
@@ -110,5 +113,12 @@ object AppModule {
     @Singleton
     fun provideChatRepository(api: BackendApi): ChatRepository {
         return ChatRepositoryImpl(api)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideGroupRepository(api: BackendApi): GroupRepository {
+        return GroupRepositoryImpl(api)
     }
 }
