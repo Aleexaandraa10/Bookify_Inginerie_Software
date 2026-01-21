@@ -359,14 +359,20 @@ interface BackendApi {
     // =================== Groups Location On Map
 
     @GET("groups/locations")
-    suspend fun getGroupsLocations(): List<GroupLocationDto>
+    suspend fun getGroupsLocations(
+        @Header("Authorization") token: String,
+    ): List<GroupLocationDto>
 
     @GET("groups/{groupId}/location")
-    suspend fun getGroupLocation(@Path("groupId") groupId: Int): GroupCoordinates
+    suspend fun getGroupLocation(
+        @Path("groupId") groupId: Int,
+        @Header("Authorization") token: String
+    ): GroupCoordinates
 
     @PUT("groups/{groupId}/update-location")
     suspend fun updateGroupLocation(
         @Path("groupId") groupId: Int,
+        @Header("Authorization") token: String,
         @Body body: UpdateGroupLocationRequest
     ): MessageResponse
 

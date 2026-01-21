@@ -118,7 +118,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideGroupRepository(api: BackendApi): GroupRepository {
-        return GroupRepositoryImpl(api)
+    fun provideGroupRepository(api: BackendApi, auth: FirebaseAuth): GroupRepository {
+        return GroupRepositoryImpl(api, auth)
     }
 }
