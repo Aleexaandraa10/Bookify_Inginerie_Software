@@ -1,6 +1,7 @@
 package com.bookifyapp.presentation.group
 
 import android.R
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,10 +36,13 @@ fun GroupInfoScreen(
     onBack: () -> Unit,
     onLeftGroup: () -> Unit,
     onMemberClick: (Int) -> Unit,
-    viewModel: ChatViewModel = hiltViewModel()
+    onClickViewGroupOnMap: (Int, Boolean, Double?, Double?) -> Unit,
+    viewModel: ChatViewModel = hiltViewModel(),
 ) {
     val members by viewModel.groupMembers.collectAsState()
     val currentUserId = viewModel.currentUserId
+
+    val groupLocation by viewModel.groupLocation.collectAsState()
 
     val context = LocalContext.current
 
@@ -52,6 +56,10 @@ fun GroupInfoScreen(
         updateLocationMessage?.let { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    LaunchedEffect(Unit){
+        viewModel.loadGroupLocation(groupId)
     }
 
     Scaffold(
@@ -74,20 +82,31 @@ fun GroupInfoScreen(
                 .padding(padding)
         ) {
 
-            if(currentUserId == adminId){
-                Button(
-                    onClick = {
-                        viewModel.updateGroupLocation(
-                            groupId,
-                            currentUserId,
-                            45.4268,
-                            26.1025
-                        )
+
+            Button(
+                onClick = {
+//                        viewModel.updateGroupLocation(
+//                            groupId,
+//                            currentUserId,
+//                            45.4268,
+//                            26.1025
+//                        )
+                    Log.d("GroupInfoScreen", "Ai apasta butonul")
+
+                    if(groupLocation == null){
+                        onClickViewGroupOnMap(groupId, currentUserId == adminId, null, null)
+                        Log.d("GroupInfoScreen", "GroupLocation: null")
                     }
-                ) {
-                    Text("Update Location")
+                    else{
+                        onClickViewGroupOnMap(groupId, currentUserId == adminId, groupLocation?.latitude, groupLocation?.longitude)
+                        Log.d("GroupInfoScreen", "GroupLocation: ${groupLocation?.latitude} si ${groupLocation?.longitude}")
+                    }
+
                 }
+            ) {
+                Text("See Group's Location")
             }
+
 
             Text(
                 text = "Members (${members.size})",

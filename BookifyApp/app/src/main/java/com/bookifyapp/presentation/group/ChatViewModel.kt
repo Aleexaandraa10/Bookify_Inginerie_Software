@@ -14,7 +14,10 @@ import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.usecase.GetGroupLocationUseCase
 import com.bookifyapp.domain.usecase.UpdateGroupLocationUseCase
+import com.bookifyapp.presentation.group.seeAllGroupsOnMap.GroupLocation
+import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +30,8 @@ import javax.inject.Inject
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
     private val userPrefs: UserPreferences,
-    private val updateGroupLocationUseCase: UpdateGroupLocationUseCase
+    private val updateGroupLocationUseCase: UpdateGroupLocationUseCase,
+    private val groupLocationUseCase: GetGroupLocationUseCase
 ) : ViewModel() {
 
     // Tinem minte ID-ul userului curent aici
@@ -36,6 +40,11 @@ class ChatViewModel @Inject constructor(
 
     private val _myGroups = MutableStateFlow<List<Group>>(emptyList())
     val myGroups = _myGroups.asStateFlow()
+
+
+    private val _groupLocation = MutableStateFlow<LatLng?>(LatLng(45.4, 22.0))
+    val groupLocation = _groupLocation.asStateFlow()
+
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages = _messages.asStateFlow()
@@ -74,6 +83,24 @@ class ChatViewModel @Inject constructor(
             val success = repository.createGroup(name, topic, userId)
             if (success) {
                 loadUserGroups(userId) // Refresh
+            }
+        }
+    }
+
+    fun loadGroupLocation(groupId: Int){
+
+        Log.d("ChatViewModel", "Loading group location for group ID: $groupId")
+
+        viewModelScope.launch {
+            val groupLocation = groupLocationUseCase(groupId)
+
+            if(groupLocation.Latitude != null && groupLocation.Longitude != null){
+                _groupLocation.value = LatLng(groupLocation.Latitude, groupLocation.Longitude)
+                Log.d("ChatViewModel", "Group location loaded: ${_groupLocation.value}")
+            }
+            else{
+                _groupLocation.value = null
+                Log.d("ChatViewModel", "Group location is null")
             }
         }
     }

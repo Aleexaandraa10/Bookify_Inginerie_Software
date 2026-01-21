@@ -24,6 +24,7 @@ import com.bookifyapp.data.dto.userbooks.PublicBookDto
 import com.bookifyapp.data.dto.userbooks.PublicUserDto
 import com.bookifyapp.data.dto.summary.SummaryRequestDto
 import com.bookifyapp.data.dto.summary.SummaryResponseDto
+import com.bookifyapp.domain.model.GroupCoordinates
 import com.bookifyapp.presentation.group.seeAllGroupsOnMap.GroupLocation
 import com.squareup.moshi.JsonClass
 import retrofit2.Response
@@ -360,6 +361,8 @@ interface BackendApi {
     @GET("groups/locations")
     suspend fun getGroupsLocations(): List<GroupLocationDto>
 
+    @GET("groups/{groupId}/location")
+    suspend fun getGroupLocation(@Path("groupId") groupId: Int): GroupCoordinates
 
     @PUT("groups/{groupId}/update-location")
     suspend fun updateGroupLocation(

@@ -59,6 +59,10 @@ sealed class Screen(val route: String) {
     }
 
 
+    object GroupOnMap : Screen("group_on_map_screen/{groupId}/{isGroupAdmin}/{latitude}/{longitude}"){
+        fun createRoute(groupId: Int, isGroupAdmin: Boolean, latitude: Double?, longitude: Double?) = "group_on_map_screen/$groupId/$isGroupAdmin/$latitude/$longitude"
+    }
+
     // =============================================================================================
     //                                            AI
     // =============================================================================================
