@@ -1,6 +1,7 @@
 package com.bookifyapp.presentation.group
 
 import android.R
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
@@ -20,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookifyapp.presentation.ui.theme.BlackCherry
 import com.bookifyapp.presentation.ui.theme.PowderBlush
 
@@ -37,8 +40,18 @@ fun GroupInfoScreen(
     val members by viewModel.groupMembers.collectAsState()
     val currentUserId = viewModel.currentUserId
 
+    val context = LocalContext.current
+
+    val updateLocationMessage by viewModel.updateGroupLocationMessage.collectAsState()
+
     LaunchedEffect(groupId) {
         viewModel.loadGroupMembers(groupId)
+    }
+
+    LaunchedEffect(updateLocationMessage) {
+        updateLocationMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     Scaffold(
@@ -60,6 +73,22 @@ fun GroupInfoScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+
+            if(currentUserId == adminId){
+                Button(
+                    onClick = {
+                        viewModel.updateGroupLocation(
+                            groupId,
+                            currentUserId,
+                            45.4268,
+                            26.1025
+                        )
+                    }
+                ) {
+                    Text("Update Location")
+                }
+            }
+
             Text(
                 text = "Members (${members.size})",
                 style = MaterialTheme.typography.titleSmall,

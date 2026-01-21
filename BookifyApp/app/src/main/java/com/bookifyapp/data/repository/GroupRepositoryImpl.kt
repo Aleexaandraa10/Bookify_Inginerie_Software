@@ -1,5 +1,6 @@
 package com.bookifyapp.data.repository
 
+import com.bookifyapp.data.dto.groups.UpdateGroupLocationRequest
 import com.bookifyapp.data.dto.groups.toGroupLocation
 import com.bookifyapp.data.remote.BackendApi
 import com.bookifyapp.domain.repository.GroupRepository
@@ -13,4 +14,9 @@ class GroupRepositoryImpl @Inject constructor(
     override suspend fun getAllGroupsLocations(): List<GroupLocation> {
         return api.getGroupsLocations().map { it.toGroupLocation() }
     }
+
+    override suspend fun updateGroupLocation(groupId: Int, userId: Int, latitude: Double, longitude: Double): String {
+        return api.updateGroupLocation(groupId, UpdateGroupLocationRequest(userId, latitude, longitude)).message
+    }
+
 }

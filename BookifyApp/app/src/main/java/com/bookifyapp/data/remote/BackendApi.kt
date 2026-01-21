@@ -17,6 +17,7 @@ import com.bookifyapp.data.dto.groups.JoinGroupRequest
 import com.bookifyapp.data.dto.groups.LeaveGroupRequest
 import com.bookifyapp.data.dto.groups.MessageDto
 import com.bookifyapp.data.dto.groups.RemoveMemberRequest
+import com.bookifyapp.data.dto.groups.UpdateGroupLocationRequest
 import com.bookifyapp.data.dto.recommendations.TopRatedBooksResponseDto
 import com.bookifyapp.data.dto.recommendations.WeeklyRecommendationsResponseDto
 import com.bookifyapp.data.dto.userbooks.PublicBookDto
@@ -358,6 +359,13 @@ interface BackendApi {
 
     @GET("groups/locations")
     suspend fun getGroupsLocations(): List<GroupLocationDto>
+
+
+    @PUT("groups/{groupId}/update-location")
+    suspend fun updateGroupLocation(
+        @Path("groupId") groupId: Int,
+        @Body body: UpdateGroupLocationRequest
+    ): MessageResponse
 
 
     // =============================================================================================

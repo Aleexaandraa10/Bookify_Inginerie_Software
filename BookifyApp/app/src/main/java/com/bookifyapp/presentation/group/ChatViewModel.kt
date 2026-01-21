@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookifyapp.common.UserPreferences // Asigura-te ca ai acest import
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import com.bookifyapp.data.dto.groups.GroupRequestDto
@@ -13,6 +14,7 @@ import com.bookifyapp.data.dto.groups.GroupSearchDto
 import com.bookifyapp.domain.model.Group
 import com.bookifyapp.domain.model.Message
 import com.bookifyapp.domain.repository.ChatRepository
+import com.bookifyapp.domain.usecase.UpdateGroupLocationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
-    private val userPrefs: UserPreferences
+    private val userPrefs: UserPreferences,
+    private val updateGroupLocationUseCase: UpdateGroupLocationUseCase
 ) : ViewModel() {
 
     // Tinem minte ID-ul userului curent aici
@@ -36,6 +39,9 @@ class ChatViewModel @Inject constructor(
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages = _messages.asStateFlow()
+
+    private val _updateGroupLocationMessage = MutableStateFlow<String?>(null)
+    val updateGroupLocationMessage = _updateGroupLocationMessage
 
     init {
         viewModelScope.launch {
@@ -120,6 +126,21 @@ class ChatViewModel @Inject constructor(
     // --- ADMIN ---
     private val _pendingRequests = MutableStateFlow<List<GroupRequestDto>>(emptyList())
     val pendingRequests = _pendingRequests.asStateFlow()
+
+
+    fun updateGroupLocation(groupId: Int, userId: Int, latitude: Double, longitude: Double) {
+
+        viewModelScope.launch {
+           val message =  updateGroupLocationUseCase(groupId, userId, latitude, longitude)
+
+            _updateGroupLocationMessage.value = message
+        }
+
+    }
+
+
+
+
 
     fun loadGroupRequests(groupId: Int) {
         viewModelScope.launch {
