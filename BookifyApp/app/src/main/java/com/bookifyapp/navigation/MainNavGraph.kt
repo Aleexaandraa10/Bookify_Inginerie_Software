@@ -26,6 +26,7 @@ import com.bookifyapp.presentation.group.ChatScreen
 import com.bookifyapp.presentation.group.GroupInfoScreen
 import com.bookifyapp.presentation.group.GroupRequestsScreen
 import com.bookifyapp.presentation.group.SearchGroupsScreen
+import com.bookifyapp.presentation.group.seeAllGroupsOnMap.SeeAllGroupsOnMapScreen
 import com.bookifyapp.presentation.library.LibraryScreen
 import com.bookifyapp.presentation.library.LibraryViewModel
 import com.bookifyapp.presentation.library.summary.BookSummaryScreen
@@ -64,6 +65,9 @@ fun MainNavGraph(
                 },
                 onRequestsClick = { groupId ->
                     bottomNavController.navigate(Screen.GroupRequests.createRoute(groupId))
+                },
+                seeAllGroupsOnMap = {
+                    bottomNavController.navigate(Screen.SeeAllGroupsOnMap.route)
                 }
             )
         }
@@ -75,6 +79,14 @@ fun MainNavGraph(
                 onBack = { bottomNavController.popBackStack() }
             )
         }
+
+
+        composable(route = Screen.SeeAllGroupsOnMap.route){
+            SeeAllGroupsOnMapScreen(
+                onBack = { bottomNavController.popBackStack() }
+            )
+        }
+
 
         //1.B
         composable(

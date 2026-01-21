@@ -40,6 +40,10 @@ sealed class Screen(val route: String) {
 //    }
     object SearchGroups : Screen("search_groups_screen")
 
+
+    object SeeAllGroupsOnMap : Screen("see_all_groups_on_map_screen")
+
+
     object GroupRequests : Screen("group_requests/{groupId}") {
         fun createRoute(groupId: Int) = "group_requests/$groupId"
     }
