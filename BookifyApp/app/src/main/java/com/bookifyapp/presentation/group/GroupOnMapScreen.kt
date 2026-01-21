@@ -61,7 +61,7 @@ fun GroupOnMapScreen(
             } else{
                 LatLng(44.4268, 26.1025)
             },
-            12f
+            10f
         )
     }
 

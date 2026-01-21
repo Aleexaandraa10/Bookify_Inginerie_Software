@@ -1,8 +1,6 @@
 package com.bookifyapp.presentation.group
 
-import android.R
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
@@ -22,8 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookifyapp.presentation.ui.theme.BlackCherry
 import com.bookifyapp.presentation.ui.theme.PowderBlush
 
@@ -43,8 +39,6 @@ fun GroupInfoScreen(
     val currentUserId = viewModel.currentUserId
 
     val groupLocation by viewModel.groupLocation.collectAsState()
-
-    val context = LocalContext.current
 
 
     LaunchedEffect(groupId) {
@@ -78,12 +72,6 @@ fun GroupInfoScreen(
 
             Button(
                 onClick = {
-//                        viewModel.updateGroupLocation(
-//                            groupId,
-//                            currentUserId,
-//                            45.4268,
-//                            26.1025
-//                        )
                     Log.d("GroupInfoScreen", "Ai apasta butonul")
 
                     if(groupLocation == null){

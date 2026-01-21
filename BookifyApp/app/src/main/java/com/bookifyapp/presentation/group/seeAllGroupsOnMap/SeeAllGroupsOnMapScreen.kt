@@ -28,7 +28,7 @@ fun SeeAllGroupsOnMapScreen(
     val locationsList by viewModel.locations.collectAsState()
 
     val cameraPosition = rememberCameraPositionState{
-        position = CameraPosition.fromLatLngZoom(LatLng(44.4268, 26.1025), 12f)
+        position = CameraPosition.fromLatLngZoom(LatLng(44.4268, 26.1025), 3f)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
