@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookifyapp.data.dto.groups.GroupMemberDto
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import com.bookifyapp.presentation.ui.theme.BlackCherry
 import com.bookifyapp.presentation.ui.theme.PowderBlush
 
@@ -69,24 +70,29 @@ fun GroupInfoScreen(
                 .padding(padding)
         ) {
 
+            Row(modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Button(
+                    onClick = {
+                        Log.d("GroupInfoScreen", "Ai apasat butonul: See Group's Location")
 
-            Button(
-                onClick = {
-                    Log.d("GroupInfoScreen", "Ai apasta butonul")
+                        if(groupLocation == null){
+                            onClickViewGroupOnMap(groupId, currentUserId == adminId, null, null)
+                            Log.d("GroupInfoScreen", "GroupLocation: null")
+                        }
+                        else{
+                            onClickViewGroupOnMap(groupId, currentUserId == adminId, groupLocation?.latitude, groupLocation?.longitude)
+                            Log.d("GroupInfoScreen", "GroupLocation: ${groupLocation?.latitude} si ${groupLocation?.longitude}")
+                        }
 
-                    if(groupLocation == null){
-                        onClickViewGroupOnMap(groupId, currentUserId == adminId, null, null)
-                        Log.d("GroupInfoScreen", "GroupLocation: null")
                     }
-                    else{
-                        onClickViewGroupOnMap(groupId, currentUserId == adminId, groupLocation?.latitude, groupLocation?.longitude)
-                        Log.d("GroupInfoScreen", "GroupLocation: ${groupLocation?.latitude} si ${groupLocation?.longitude}")
-                    }
-
+                ) {
+                    Text("See Group's Location")
                 }
-            ) {
-                Text("See Group's Location")
             }
+
 
 
             Text(
