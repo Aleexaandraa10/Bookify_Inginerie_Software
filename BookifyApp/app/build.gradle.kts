@@ -39,6 +39,11 @@ android {
             }
         }
 
+        testOptions {
+            unitTests.isReturnDefaultValues = true
+            unitTests.isIncludeAndroidResources = true
+        }
+
         buildConfigField("String", "MAPS_API_KEY", "\"${properties.getProperty("MAPS_API_KEY")}\"")
     }
 
@@ -131,10 +136,19 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.6.0")
 
-
+    implementation("androidx.compose.foundation:foundation:1.6.0")
 
     // Google Maps dependencies
     implementation("com.google.maps.android:maps-compose:7.0.0")
     implementation("com.google.android.gms:play-services-maps:19.2.0")
     implementation("com.google.android.gms:play-services-location:21.0.1")
+
+    // UNIT TESTING
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("io.mockk:mockk:1.13.5")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation("org.robolectric:robolectric:4.11.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.6.0")
+    testImplementation("androidx.compose.ui:ui-test-manifest:1.6.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.11.0")
 }
