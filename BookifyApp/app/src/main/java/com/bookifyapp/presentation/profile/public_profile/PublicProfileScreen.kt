@@ -1,18 +1,22 @@
 package com.bookifyapp.presentation.profile.public_profile
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,6 +25,7 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.bookifyapp.presentation.Screen
 import com.bookifyapp.presentation.components.BookItem
+import com.bookifyapp.presentation.ui.theme.SoftBeige
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,20 +107,25 @@ fun PublicProfileScreen(
                 ) {
                     //  Profile picture
                     val profileImageUrl = viewModel.user?.photoUrl
+
                     if (!profileImageUrl.isNullOrBlank()) {
                         AsyncImage(
                             model = profileImageUrl,
-                            contentDescription = "Profile picture",
+                            contentDescription = "User Photo",
                             modifier = Modifier
-                                .size(64.dp)
-                                .clip(MaterialTheme.shapes.medium)
+                                .size(72.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
                         )
                     } else {
-                        Box(
+                        Image(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Default User",
                             modifier = Modifier
-                                .size(64.dp)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(Color.Gray)
+                                .size(72.dp)
+                                .clip(CircleShape)
+                                .background(SoftBeige)
+                                .padding(14.dp)
                         )
                     }
 
