@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"> <!-- 1. Adauga namespace-ul tools -->
+
+    <application>
+        <!-- 2. Adauga tools:replace -->
+        <activity android:name="androidx.activity.ComponentActivity"
+                  android:exported="true"
+                  android:theme="@style/Theme.BookifyApp"
+                  tools:replace="android:theme">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
