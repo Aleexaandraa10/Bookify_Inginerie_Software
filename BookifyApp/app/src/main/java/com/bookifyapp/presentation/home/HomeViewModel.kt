@@ -29,10 +29,26 @@ class HomeViewModel @Inject constructor(
 
     private val snackbarChannel = Channel<String>(Channel.BUFFERED)
     val snackbarEvents = snackbarChannel.receiveAsFlow()
+    private var currentUserId: Int? = null // asa tin minte userul curent
+
 
     init {
-        refreshAll()
+        viewModelScope.launch {
+            userPrefs.sqlUserIdFlow.collect { newUserId ->
+                if (currentUserId != newUserId) {
+                    currentUserId = newUserId
+
+                    // reset total când se schimbă user-ul
+                    state = HomeState(userId = newUserId)
+
+                    if (newUserId != null) {
+                        refreshAll()
+                    }
+                }
+            }
+        }
     }
+
 
     fun refreshAll() {
         refreshUser()
@@ -60,7 +76,26 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun refreshRecommendations(groupId: Int? = null, limit: Int = 5) {
+//    fun refreshUser() {
+//        userJob?.cancel()
+//        val requestUserId = currentUserId
+//
+//        userJob = viewModelScope.launch {
+//            try {
+//                val userId = userPrefs.sqlUserIdFlow.first()
+//                if (userId != null) {
+//                    val userResponse = backendApi.getUser(userId)
+//                    if (requestUserId != currentUserId) return@launch
+//                    state = state.copy(userPhotoUrl = userResponse.photoUrl)
+//                }
+//            } catch (e: Exception) {
+//                if (requestUserId != currentUserId) return@launch
+//                state = state.copy(recsLoading = false, recsError = e.message ?: "Unknown error")
+//            }
+//        }
+//    }
+
+        fun refreshRecommendations(groupId: Int? = null, limit: Int = 5) {
         viewModelScope.launch {
             state = state.copy(recsLoading = true, recsError = null)
 
@@ -79,6 +114,25 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
+//    fun refreshRecommendations(groupId: Int? = null, limit: Int = 5) {
+//        recsJob?.cancel()
+//        val requestUserId = currentUserId  // snapshot
+//
+//        recsJob = viewModelScope.launch {
+//            state = state.copy(recsLoading = true, recsError = null)
+//            try {
+//                val items = getWeeklyRecommendationsUseCase(groupId = groupId, limit = limit)
+//
+//                // dacă între timp s-a schimbat user-ul, ignoră rezultatul
+//                if (requestUserId != currentUserId) return@launch
+//
+//                state = state.copy(recsLoading = false, weeklyRecommendations = items)
+//            } catch (e: Exception) {
+//                if (requestUserId != currentUserId) return@launch
+//                state = state.copy(recsLoading = false, recsError = "Failed to load recommendations")
+//            }
+//        }
+//    }
     fun onRecommendationAdded(addedBookId: Int) {
         state = state.copy(
             weeklyRecommendations = state.weeklyRecommendations.filterNot { it.bookId == addedBookId }
@@ -110,6 +164,23 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
+//    fun refreshTopRatedBooks(limit: Int = 5) {
+//        topJob?.cancel()
+//        val requestUserId = currentUserId
+//
+//        topJob = viewModelScope.launch {
+//            state = state.copy(topRatedLoading = true, topRatedError = null)
+//            try {
+//                val items = getTopRatedBooksUseCase(limit = limit)
+//                if (requestUserId != currentUserId) return@launch
+//                state = state.copy(topRatedLoading = false, topRatedBooks = items)
+//            } catch (e: Exception) {
+//                if (requestUserId != currentUserId) return@launch
+//                state = state.copy(topRatedLoading = false, topRatedError = "Failed to load top-rated books")
+//            }
+//        }
+//    }
+
 
     fun onTopRatedAdded(addedBookId: Int) {
         state = state.copy(

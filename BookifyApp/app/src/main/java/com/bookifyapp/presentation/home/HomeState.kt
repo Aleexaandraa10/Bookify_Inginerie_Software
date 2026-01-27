@@ -5,7 +5,7 @@ import com.bookifyapp.domain.model.TopRatedBook
 
 data class HomeState(
     val userPhotoUrl: String? = null,
-
+    val userId: Int? = null,
     val recsLoading: Boolean = false,
     val recsError: String? = null,
     val weeklyRecommendations: List<RecommendedBook> = emptyList(),
